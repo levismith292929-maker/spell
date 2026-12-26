@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "dev.qwdad.spell.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["BlockRenderDispatcherMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
