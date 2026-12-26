@@ -17,8 +17,6 @@ public final class SpellConfig {
     public static boolean espEnabled = false;
     public static float hiddenOpacity = 0.0f;
     public static int espRange = 24;
-        int espColor = 0xFF42E8FF;
-        String espColorName = "Cyan";
     public static int espColor = 0xFF42E8FF;
     public static String espColorName = "Cyan";
 
@@ -87,6 +85,8 @@ public final class SpellConfig {
         boolean espEnabled;
         float hiddenOpacity = 0.0f;
         int espRange = 24;
+        int espColor = 0xFF42E8FF;
+        String espColorName = "Cyan";
         Set<String> visibleBlocks;
         Set<String> espBlocks;
     }
