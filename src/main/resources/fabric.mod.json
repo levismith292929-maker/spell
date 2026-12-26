@@ -3,7 +3,7 @@
   "id": "spell",
   "version": "${version}",
   "name": "Spell X-Ray",
-  "description": "A configurable client-side X-Ray and block ESP utility.",
+  "description": "Client-side X-Ray, block ESP, and configurable entity ESP for Minecraft 26.2.",
   "authors": ["QWDad"],
   "license": "MIT",
   "environment": "client",
