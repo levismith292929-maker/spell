@@ -21,6 +21,7 @@ public final class SpellConfig {
     public static String blockEspMode = "OUTLINE";
     public static boolean entityEspEnabled = false;
     public static int entityEspRange = 500;
+    public static int entityTracerRange = 64;
     public static int entityEspColor = 0xFFFF5555;
     public static String entityEspColorName = "Red";
     public static float entityLineWidth = 2.0f;
@@ -79,6 +80,7 @@ public final class SpellConfig {
                     if (!Set.of("OUTLINE", "TRACER", "BOTH").contains(blockEspMode)) blockEspMode = "OUTLINE";
                     entityEspEnabled = data.entityEspEnabled;
                     entityEspRange = Math.max(16, Math.min(500, data.entityEspRange));
+                    entityTracerRange = Math.max(16, Math.min(128, data.entityTracerRange));
                     entityEspColor = data.entityEspColor == 0 ? 0xFFFF5555 : data.entityEspColor;
                     entityEspColorName = data.entityEspColorName == null ? "Red" : data.entityEspColorName;
                     entityLineWidth = Math.max(1.0f, Math.min(6.0f, data.entityLineWidth));
@@ -107,6 +109,7 @@ public final class SpellConfig {
             data.blockEspMode = blockEspMode;
             data.entityEspEnabled = entityEspEnabled;
             data.entityEspRange = entityEspRange;
+            data.entityTracerRange = entityTracerRange;
             data.entityEspColor = entityEspColor;
             data.entityEspColorName = entityEspColorName;
             data.entityLineWidth = entityLineWidth;
@@ -133,6 +136,7 @@ public final class SpellConfig {
         String blockEspMode = "OUTLINE";
         boolean entityEspEnabled;
         int entityEspRange = 500;
+        int entityTracerRange = 64;
         int entityEspColor = 0xFFFF5555;
         String entityEspColorName = "Red";
         float entityLineWidth = 2.0f;
