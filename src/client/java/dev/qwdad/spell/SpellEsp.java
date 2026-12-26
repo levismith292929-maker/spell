@@ -59,7 +59,7 @@ public final class SpellEsp {
         return axis == 0 ? pos.getX() : axis == 1 ? pos.getY() : pos.getZ();
     }
 
-    private static List<Edge> buildMergedOutline(List<BlockPos> blocks) {
+    private static List<Segment> buildMergedOutline(List<BlockPos> blocks) {
         Set<BlockPos> selected = new HashSet<>(blocks);
         Set<Edge> edges = new HashSet<>();
         for (BlockPos pos : blocks) {
@@ -89,7 +89,7 @@ public final class SpellEsp {
                 boolean tracer = SpellConfig.blockEspMode.equals("TRACER") || SpellConfig.blockEspMode.equals("BOTH");
                 Vec3 eye = client.player.getEyePosition();
                 if (outline) {
-                    for (Edge edge : OUTLINE_EDGES) {
+                    for (Segment edge : OUTLINE_EDGES) {
                         Gizmos.line(edge.from(), edge.to(), SpellConfig.espColor, SpellConfig.blockLineWidth).setAlwaysOnTop();
                     }
                 }
