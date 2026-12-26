@@ -23,9 +23,18 @@ public final class SpellEsp {
     public static void register() {
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
             Minecraft client = Minecraft.getInstance();
-            if (SpellConfig.espEnabled) {
+            if (SpellConfig.espEnabled && client.player != null) {
+                boolean outline = SpellConfig.blockEspMode.equals("OUTLINE") || SpellConfig.blockEspMode.equals("BOTH");
+                boolean tracer = SpellConfig.blockEspMode.equals("TRACER") || SpellConfig.blockEspMode.equals("BOTH");
                 GizmoStyle style = GizmoStyle.stroke(SpellConfig.espColor, SpellConfig.blockLineWidth);
-                for (BlockPos pos : VISIBLE) Gizmos.cuboid(pos, style).setAlwaysOnTop();
+                Vec3 eye = client.player.getEyePosition();
+                for (BlockPos pos : VISIBLE) {
+                    if (outline) Gizmos.cuboid(pos, style).setAlwaysOnTop();
+                    if (tracer) {
+                        Vec3 target = Vec3.atCenterOf(pos);
+                        Gizmos.line(eye, target, SpellConfig.espColor, SpellConfig.blockLineWidth).setAlwaysOnTop();
+                    }
+                }
             }
             if (SpellConfig.entityEspEnabled && client.level != null && client.player != null) {
                 Vec3 start = client.player.getEyePosition();
