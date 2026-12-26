@@ -18,8 +18,18 @@ public abstract class BlockFaceCullingMixin {
                                                        CallbackInfoReturnable<Boolean> cir) {
         if (!SpellConfig.xrayEnabled) return;
         String currentId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-        if (!SpellConfig.visibleBlocks.contains(currentId)) return;
         String neighborId = BuiltInRegistries.BLOCK.getKey(neighborState.getBlock()).toString();
-        if (!SpellConfig.visibleBlocks.contains(neighborId)) cir.setReturnValue(true);
+        boolean currentVisible = SpellConfig.visibleBlocks.contains(currentId);
+        boolean neighborVisible = SpellConfig.visibleBlocks.contains(neighborId);
+
+        if (currentVisible && !neighborVisible) {
+            cir.setReturnValue(true);
+        } else if (!currentVisible && neighborVisible) {
+            cir.setReturnValue(false);
+        } else if (!currentVisible && !neighborVisible
+                && Block.isFaceFull(state.getOcclusionShape(), direction)
+                && Block.isFaceFull(neighborState.getOcclusionShape(), direction.getOpposite())) {
+            cir.setReturnValue(false);
+        }
     }
 }
