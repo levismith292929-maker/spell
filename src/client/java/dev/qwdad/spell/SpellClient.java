@@ -59,7 +59,7 @@ public final class SpellClient implements ClientModInitializer {
         // X-Ray changes both chunk meshes and the section-visibility graph. A mesh-only
         // invalidation can leave sections hidden after X-Ray is disabled, so rebuild the
         // entire level renderer to restore vanilla visibility and geometry.
-        client.levelRenderer.allChanged();
+        client.levelExtractor.allChanged();
     }
 
     private static void notify(Minecraft client, String feature, boolean enabled) {
