@@ -47,7 +47,7 @@ public abstract class ModelBlockRendererMixin {
                     quad.position0(), quad.position1(), quad.position2(), quad.position3(),
                     quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
                     quad.direction(),
-                    new BakedQuad.SpriteInfo(info.sprite(), ChunkSectionLayer.TRANSLUCENT,
+                    new BakedQuad.MaterialInfo(info.sprite(), ChunkSectionLayer.TRANSLUCENT,
                             info.itemRenderType(), info.tintIndex(), info.shade(), info.lightEmission())
             );
             QuadInstance translucentInstance = new QuadInstance();
@@ -66,7 +66,7 @@ public abstract class ModelBlockRendererMixin {
     @Inject(method = "tesselateBlock", at = @At("RETURN"))
     private void spell$endXray(BlockQuadOutput output, float x, float y, float z,
                                BlockAndTintGetter level, BlockPos pos, BlockState state,
-                               Object model, long seed, CallbackInfo ci) {
+                               BlockStateModel model, long seed, CallbackInfo ci) {
         SPELL_XRAY_OPACITY.remove();
     }
 
