@@ -17,9 +17,9 @@ Open the settings with **G**:
 All selections and settings are saved to `config/spell-xray.json`.
 
 ## X-Ray rendering
-X-Ray is implemented in the vanilla block-model chunk tessellation path. Unselected block model quads are sent to the translucent terrain layer and their alpha is scaled by the opacity setting. Vanilla face culling is retained between adjacent hidden opaque blocks, so internal faces are not deliberately emitted. Faces of selected visible blocks are kept when adjacent to hidden blocks. Chunk geometry is invalidated when X-Ray is toggled or its settings change.
+X-Ray is implemented in the vanilla block-model chunk tessellation path. Unselected block model quads are sent to the translucent terrain layer and their alpha is scaled by the opacity setting. Vanilla face culling is retained between adjacent hidden blocks, so internal faces are not deliberately emitted. Hidden blocks are excluded from solid-section occlusion while X-Ray is active, allowing the section visibility graph to see through hidden terrain; selected visible blocks remain solid occluders. Faces of selected visible blocks are kept when adjacent to hidden blocks. Chunk geometry is invalidated when X-Ray is toggled or its settings change.
 
-Fluids and special block renderers that do not use the ordinary block-model terrain path may remain unaffected. The section visibility graph and third-party rendering-mod compatibility still need in-game verification.
+Fluids and special block renderers that do not use the ordinary block-model terrain path may remain unaffected. Third-party rendering-mod compatibility still needs in-game verification.
 
 ## Entity ESP details
 Entity ESP draws a through-wall line from the player's eye position to the center of each selected, currently loaded entity within the configured radius. It can also display the entity's name and distance. The 500-block setting is a maximum radius, not a guarantee that entities outside the server's tracking range will be available to the client.
