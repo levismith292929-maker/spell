@@ -39,8 +39,8 @@ public final class SpellClient implements ClientModInitializer {
     private static void notify(Minecraft client, String feature, boolean enabled) {
         if (client.player != null) {
             client.player.sendSystemMessage(
-                    net.minecraft.network.chat.Component.literal(feature + (enabled ? " enabled" : " disabled")),
-                    );
+                    net.minecraft.network.chat.Component.literal(feature + (enabled ? " enabled" : " disabled"))
+            );
         }
     }
 }
