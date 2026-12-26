@@ -84,32 +84,52 @@ public final class SpellEsp {
     public static void register() {
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
             Minecraft client = Minecraft.getInstance();
-            if (SpellConfig.espEnabled && client.player != null) {
+            if (client.level == null || client.player == null) return;
+
+            // Gizmos are collected during the render pass, so use that frame's extracted
+            // camera position rather than the player's tick-time eye position. This also
+            // stays correct in third-person and spectator camera modes.
+            Vec3 cameraPos = context.levelState().cameraRenderState.pos;
+            if (cameraPos == null) return;
+            float partialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+
+            if (SpellConfig.espEnabled) {
                 boolean outline = SpellConfig.blockEspMode.equals("OUTLINE") || SpellConfig.blockEspMode.equals("BOTH");
                 boolean tracer = SpellConfig.blockEspMode.equals("TRACER") || SpellConfig.blockEspMode.equals("BOTH");
-                Vec3 eye = client.player.getEyePosition();
                 if (outline) {
                     for (Segment edge : OUTLINE_EDGES) {
                         Gizmos.line(edge.from(), edge.to(), SpellConfig.espColor, SpellConfig.blockLineWidth).setAlwaysOnTop();
                     }
                 }
-                for (BlockPos pos : VISIBLE) {
-                    if (tracer) {
+                if (tracer) {
+                    double blockTracerRangeSq = (double) SpellConfig.espRange * SpellConfig.espRange;
+                    for (BlockPos pos : VISIBLE) {
                         Vec3 target = Vec3.atCenterOf(pos);
-                        Gizmos.line(eye, target, SpellConfig.espColor, SpellConfig.blockLineWidth).setAlwaysOnTop();
+                        if (cameraPos.distanceToSqr(target) > blockTracerRangeSq) continue;
+                        Gizmos.line(cameraPos, target, SpellConfig.espColor, SpellConfig.blockLineWidth).setAlwaysOnTop();
                     }
                 }
             }
-            if (SpellConfig.entityEspEnabled && client.level != null && client.player != null) {
-                Vec3 start = client.player.getEyePosition();
-                double maxDistanceSq = (double) SpellConfig.entityEspRange * SpellConfig.entityEspRange;
+
+            if (SpellConfig.entityEspEnabled) {
+                double detectionRangeSq = (double) SpellConfig.entityEspRange * SpellConfig.entityEspRange;
+                double tracerRangeSq = (double) SpellConfig.entityTracerRange * SpellConfig.entityTracerRange;
                 for (Entity entity : client.level.entitiesForRendering()) {
                     if (entity == client.player || entity.isRemoved() || entity.isSpectator()) continue;
                     String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
                     if (!SpellConfig.espEntities.contains(id)) continue;
-                    if (client.player.distanceToSqr(entity) > maxDistanceSq) continue;
-                    Vec3 end = entity.position().add(0.0, entity.getBbHeight() * 0.5, 0.0);
-                    Gizmos.line(start, end, SpellConfig.entityEspColor, SpellConfig.entityLineWidth).setAlwaysOnTop();
+
+                    Vec3 entityPos = entity.getPosition(partialTick);
+                    Vec3 target = entityPos.add(0.0, entity.getBbHeight() * 0.5, 0.0);
+                    double distanceSq = cameraPos.distanceToSqr(target);
+                    if (client.player.distanceToSqr(entity) > detectionRangeSq) continue;
+
+                    // Detection/labels may use the full ESP range, but long-distance
+                    // lines are deliberately capped to prevent screen-filling beams.
+                    if (distanceSq <= tracerRangeSq) {
+                        Gizmos.line(cameraPos, target, SpellConfig.entityEspColor, SpellConfig.entityLineWidth).setAlwaysOnTop();
+                    }
+
                     double distance = Math.sqrt(client.player.distanceToSqr(entity));
                     if (SpellConfig.entityShowNames) {
                         Gizmos.billboardTextOverMob(entity, 0, entity.getName().getString(),
