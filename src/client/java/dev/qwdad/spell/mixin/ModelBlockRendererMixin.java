@@ -70,15 +70,4 @@ public abstract class ModelBlockRendererMixin {
         SPELL_XRAY_OPACITY.remove();
     }
 
-    @Inject(method = "shouldRenderFace", at = @At("RETURN"), cancellable = true)
-    private void spell$showVisibleBlockFace(BlockAndTintGetter level, BlockPos pos, BlockState state,
-                                             Direction direction, BlockPos neighborPos,
-                                             CallbackInfoReturnable<Boolean> cir) {
-        if (!SpellConfig.xrayEnabled) return;
-        String currentId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-        if (!SpellConfig.visibleBlocks.contains(currentId)) return;
-        BlockState neighbor = level.getBlockState(neighborPos);
-        String neighborId = BuiltInRegistries.BLOCK.getKey(neighbor.getBlock()).toString();
-        if (!SpellConfig.visibleBlocks.contains(neighborId)) cir.setReturnValue(true);
-    }
 }
