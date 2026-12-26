@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "spell",
+  "version": "${version}",
+  "name": "Spell X-Ray",
+  "description": "A configurable client-side X-Ray and block ESP utility.",
+  "authors": ["QWDad"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.qwdad.spell.SpellClient"]
+  },
+  "mixins": [
+    {
+      "config": "spell.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
