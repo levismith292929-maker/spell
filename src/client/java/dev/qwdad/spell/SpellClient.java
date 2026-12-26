@@ -8,6 +8,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
+import dev.qwdad.spell.SpellEsp;
 
 public final class SpellClient implements ClientModInitializer {
     public static KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("spell", "main"));
@@ -17,12 +18,14 @@ public final class SpellClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         SpellConfig.load();
+        SpellEsp.register();
         toggleXray = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.spell.toggle_xray", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORY));
         toggleEsp = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.spell.toggle_esp", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            SpellEsp.tick(client);
             while (toggleXray.consumeClick()) {
                 SpellConfig.xrayEnabled = !SpellConfig.xrayEnabled;
                 SpellConfig.save();
