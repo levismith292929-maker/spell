@@ -67,6 +67,16 @@ public final class SpellSettingsScreen extends Screen {
                 @Override protected void updateMessage() { setMessage(Component.literal("Block line width: " + String.format("%.1f", 1.0 + value * 5.0))); }
                 @Override protected void applyValue() { SpellConfig.blockLineWidth = (float) (1.0 + value * 5.0); SpellConfig.save(); }
             });
+            addRenderableWidget(Button.builder(Component.literal("Display: " + SpellConfig.blockEspMode),
+                    b -> {
+                        SpellConfig.blockEspMode = switch (SpellConfig.blockEspMode) {
+                            case "OUTLINE" -> "TRACER";
+                            case "TRACER" -> "BOTH";
+                            default -> "OUTLINE";
+                        };
+                        SpellConfig.save();
+                        b.setMessage(Component.literal("Display: " + SpellConfig.blockEspMode));
+                    }).bounds(left, 108, 380, 20).build());
         } else {
             addRenderableWidget(Button.builder(Component.literal("Entity lines: " + (SpellConfig.entityEspEnabled ? "ON" : "OFF")),
                     b -> { SpellConfig.entityEspEnabled = !SpellConfig.entityEspEnabled; SpellConfig.save();
@@ -95,7 +105,7 @@ public final class SpellSettingsScreen extends Screen {
                     .bounds(left + 195, 108, 185, 20).build());
         }
 
-        int searchY = tab == Tab.ENTITY_ESP ? 162 : 110;
+        int searchY = tab == Tab.ENTITY_ESP ? 162 : (tab == Tab.BLOCK_ESP ? 136 : 110);
         search = new EditBox(font, left, searchY, 380, 20, Component.literal("Search"));
         search.setHint(Component.literal(tab == Tab.ENTITY_ESP ? "Search entity IDs..." : "Search block IDs..."));
         search.setResponder(value -> { page = 0; refreshItemButtons(); });
@@ -130,7 +140,7 @@ public final class SpellSettingsScreen extends Screen {
         };
         int left = width / 2 - 190;
         int start = page * PAGE_SIZE;
-        int yStart = tab == Tab.ENTITY_ESP ? 216 : 164;
+        int yStart = tab == Tab.ENTITY_ESP ? 216 : (tab == Tab.BLOCK_ESP ? 184 : 164);
         for (int i = start; i < Math.min(ids.size(), start + PAGE_SIZE); i++) {
             String id = ids.get(i);
             Button button = Button.builder(Component.literal((selected.contains(id) ? "[x] " : "[ ] ") + id),
@@ -146,10 +156,10 @@ public final class SpellSettingsScreen extends Screen {
         graphics.centeredText(font, title, width / 2, 10, 0xFFFFFFFF);
         String mode = switch (tab) {
             case XRAY -> "Select blocks that remain visible through terrain";
-            case BLOCK_ESP -> "Select blocks to outline through terrain";
+            case BLOCK_ESP -> "Select blocks and choose outline, tracer, or both";
             case ENTITY_ESP -> "Select entity types; only loaded entities within range are shown";
         };
-        graphics.centeredText(font, Component.literal(mode), width / 2, tab == Tab.ENTITY_ESP ? 194 : 140, 0xFFB8C8D8);
+        graphics.centeredText(font, Component.literal(mode), width / 2, tab == Tab.ENTITY_ESP ? 194 : (tab == Tab.BLOCK_ESP ? 160 : 140), 0xFFB8C8D8);
         graphics.text(font, Component.literal("Page " + (page + 1)), width / 2 - 20, height - 48, 0xFFFFFFFF);
     }
 
