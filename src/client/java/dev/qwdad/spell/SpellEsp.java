@@ -37,6 +37,15 @@ public final class SpellEsp {
                     if (client.player.distanceToSqr(entity) > maxDistanceSq) continue;
                     Vec3 end = entity.position().add(0.0, entity.getBbHeight() * 0.5, 0.0);
                     Gizmos.line(start, end, SpellConfig.entityEspColor, SpellConfig.entityLineWidth).setAlwaysOnTop();
+                    double distance = Math.sqrt(client.player.distanceToSqr(entity));
+                    if (SpellConfig.entityShowNames) {
+                        Gizmos.billboardTextOverMob(entity, 0, entity.getName().getString(),
+                                SpellConfig.entityEspColor, 0.025f).setAlwaysOnTop();
+                    }
+                    if (SpellConfig.entityShowDistance) {
+                        Gizmos.billboardTextOverMob(entity, 1, String.format("%.1fm", distance),
+                                0xFFFFFFFF, 0.02f).setAlwaysOnTop();
+                    }
                 }
             }
         });
