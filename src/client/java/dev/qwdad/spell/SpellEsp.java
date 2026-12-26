@@ -24,7 +24,7 @@ public final class SpellEsp {
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
             Minecraft client = Minecraft.getInstance();
             if (SpellConfig.espEnabled) {
-                GizmoStyle style = GizmoStyle.stroke(SpellConfig.espColor, 2.0f);
+                GizmoStyle style = GizmoStyle.stroke(SpellConfig.espColor, SpellConfig.blockLineWidth);
                 for (BlockPos pos : VISIBLE) Gizmos.cuboid(pos, style).setAlwaysOnTop();
             }
             if (SpellConfig.entityEspEnabled && client.level != null && client.player != null) {
