@@ -14,6 +14,7 @@ public final class SpellClient implements ClientModInitializer {
     public static KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("spell", "main"));
     private static KeyMapping toggleXray;
     private static KeyMapping toggleEsp;
+    private static KeyMapping openSettings;
 
     @Override
     public void onInitializeClient() {
@@ -23,6 +24,8 @@ public final class SpellClient implements ClientModInitializer {
                 "key.spell.toggle_xray", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORY));
         toggleEsp = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.spell.toggle_esp", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY));
+        openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.spell.open_settings", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SpellEsp.tick(client);
@@ -30,6 +33,9 @@ public final class SpellClient implements ClientModInitializer {
                 SpellConfig.xrayEnabled = !SpellConfig.xrayEnabled;
                 SpellConfig.save();
                 notify(client, "X-Ray", SpellConfig.xrayEnabled);
+            }
+            while (openSettings.consumeClick()) {
+                client.gui.setScreenAndShow(new SpellSettingsScreen());
             }
             while (toggleEsp.consumeClick()) {
                 SpellConfig.espEnabled = !SpellConfig.espEnabled;
