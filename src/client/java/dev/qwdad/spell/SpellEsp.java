@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.gizmos.GizmoStyle;
-import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import net.minecraft.gizmos.Gizmos;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +23,7 @@ public final class SpellEsp {
             if (!SpellConfig.espEnabled) return;
             GizmoStyle style = GizmoStyle.stroke(0xFF42E8FF, 2.0f);
             for (BlockPos pos : VISIBLE) {
-                GizmoDrawing.cuboid(pos, style).setAlwaysOnTop();
+                Gizmos.cuboid(pos, style).setAlwaysOnTop();
             }
         });
     }
