@@ -17,6 +17,7 @@ public final class SpellConfig {
     public static boolean espEnabled = false;
     public static float hiddenOpacity = 0.0f;
     public static int espRange = 24;
+    public static float blockLineWidth = 2.0f;
     public static boolean entityEspEnabled = false;
     public static int entityEspRange = 500;
     public static int entityEspColor = 0xFFFF5555;
@@ -71,7 +72,8 @@ public final class SpellConfig {
                     xrayEnabled = data.xrayEnabled;
                     espEnabled = data.espEnabled;
                     hiddenOpacity = Math.max(0.0f, Math.min(1.0f, data.hiddenOpacity));
-                    espRange = Math.max(4, Math.min(128, data.espRange));
+                    espRange = Math.max(4, Math.min(32, data.espRange));
+                    blockLineWidth = Math.max(1.0f, Math.min(6.0f, data.blockLineWidth));
                     entityEspEnabled = data.entityEspEnabled;
                     entityEspRange = Math.max(16, Math.min(500, data.entityEspRange));
                     entityEspColor = data.entityEspColor == 0 ? 0xFFFF5555 : data.entityEspColor;
@@ -98,6 +100,7 @@ public final class SpellConfig {
             data.espEnabled = espEnabled;
             data.hiddenOpacity = hiddenOpacity;
             data.espRange = espRange;
+            data.blockLineWidth = blockLineWidth;
             data.entityEspEnabled = entityEspEnabled;
             data.entityEspRange = entityEspRange;
             data.entityEspColor = entityEspColor;
@@ -122,6 +125,7 @@ public final class SpellConfig {
         boolean espEnabled;
         float hiddenOpacity = 0.0f;
         int espRange = 24;
+        float blockLineWidth = 2.0f;
         boolean entityEspEnabled;
         int entityEspRange = 500;
         int entityEspColor = 0xFFFF5555;
