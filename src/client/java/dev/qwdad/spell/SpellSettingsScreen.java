@@ -20,7 +20,7 @@ public final class SpellSettingsScreen extends Screen {
     private EditBox search;
     private final List<Button> itemButtons = new ArrayList<>();
     private int page = 0;
-    private static final int PAGE_SIZE = 7;
+    private static final int PAGE_SIZE = 6;
 
     public SpellSettingsScreen() { super(Component.literal("Spell X-Ray Settings")); }
 
@@ -81,6 +81,14 @@ public final class SpellSettingsScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("Line color: " + SpellConfig.entityEspColorName),
                     b -> { SpellConfig.cycleEntityEspColor(); b.setMessage(Component.literal("Line color: " + SpellConfig.entityEspColorName)); })
                     .bounds(left + 195, 82, 185, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("Names: " + (SpellConfig.entityShowNames ? "ON" : "OFF")),
+                    b -> { SpellConfig.entityShowNames = !SpellConfig.entityShowNames; SpellConfig.save();
+                        b.setMessage(Component.literal("Names: " + (SpellConfig.entityShowNames ? "ON" : "OFF"))); })
+                    .bounds(left, 108, 185, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("Distance: " + (SpellConfig.entityShowDistance ? "ON" : "OFF")),
+                    b -> { SpellConfig.entityShowDistance = !SpellConfig.entityShowDistance; SpellConfig.save();
+                        b.setMessage(Component.literal("Distance: " + (SpellConfig.entityShowDistance ? "ON" : "OFF"))); })
+                    .bounds(left + 195, 108, 185, 20).build());
         }
         refreshItemButtons();
     }
@@ -110,7 +118,7 @@ public final class SpellSettingsScreen extends Screen {
         };
         int left = width / 2 - 190;
         int start = page * PAGE_SIZE;
-        int yStart = tab == Tab.ENTITY_ESP ? 112 : 88;
+        int yStart = tab == Tab.ENTITY_ESP ? 136 : 88;
         for (int i = start; i < Math.min(ids.size(), start + PAGE_SIZE); i++) {
             String id = ids.get(i);
             Button button = Button.builder(Component.literal((selected.contains(id) ? "[x] " : "[ ] ") + id),
