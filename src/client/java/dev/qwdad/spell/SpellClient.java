@@ -2,7 +2,8 @@ package dev.qwdad.spell;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -16,10 +17,10 @@ public final class SpellClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         SpellConfig.load();
-        toggleXray = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.spell.toggle_xray", GLFW.GLFW_KEY_X, CATEGORY));
-        toggleEsp = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.spell.toggle_esp", GLFW.GLFW_KEY_B, CATEGORY));
+        toggleXray = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.spell.toggle_xray", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORY));
+        toggleEsp = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.spell.toggle_esp", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleXray.consumeClick()) {
@@ -37,9 +38,9 @@ public final class SpellClient implements ClientModInitializer {
 
     private static void notify(Minecraft client, String feature, boolean enabled) {
         if (client.player != null) {
-            client.player.displayClientMessage(
+            client.player.sendSystemMessage(
                     net.minecraft.network.chat.Component.literal(feature + (enabled ? " enabled" : " disabled")),
-                    true);
+                    );
         }
     }
 }
