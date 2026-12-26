@@ -3,7 +3,8 @@
   "package": "dev.qwdad.spell.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "ModelBlockRendererMixin"
+    "ModelBlockRendererMixin",
+    "BlockFaceCullingMixin"
   ],
   "injectors": {
     "defaultRequire": 1
