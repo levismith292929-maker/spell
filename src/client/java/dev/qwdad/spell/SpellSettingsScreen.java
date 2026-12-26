@@ -20,12 +20,14 @@ public final class SpellSettingsScreen extends Screen {
     private EditBox search;
     private final List<Button> itemButtons = new ArrayList<>();
     private int page = 0;
+    private float initialXrayOpacity;
     private static final int PAGE_SIZE = 5;
 
     public SpellSettingsScreen() { super(Component.literal("Spell X-Ray Settings")); }
 
     @Override
     protected void init() {
+        initialXrayOpacity = SpellConfig.hiddenOpacity;
         int left = width / 2 - 190;
         addRenderableWidget(Button.builder(Component.literal("X-Ray"), b -> switchTab(Tab.XRAY))
                 .bounds(left, 28, 90, 20).build());
@@ -37,6 +39,7 @@ public final class SpellSettingsScreen extends Screen {
         if (tab == Tab.XRAY) {
             addRenderableWidget(Button.builder(Component.literal("X-Ray: " + (SpellConfig.xrayEnabled ? "ON" : "OFF")),
                     b -> { SpellConfig.xrayEnabled = !SpellConfig.xrayEnabled; SpellConfig.save();
+                        SpellClient.refreshXrayGeometry(net.minecraft.client.Minecraft.getInstance());
                         b.setMessage(Component.literal("X-Ray: " + (SpellConfig.xrayEnabled ? "ON" : "OFF"))); })
                     .bounds(left, 56, 120, 20).build());
             addRenderableWidget(new AbstractSliderButton(left + 130, 56, 250, 20,
@@ -144,7 +147,9 @@ public final class SpellSettingsScreen extends Screen {
         for (int i = start; i < Math.min(ids.size(), start + PAGE_SIZE); i++) {
             String id = ids.get(i);
             Button button = Button.builder(Component.literal((selected.contains(id) ? "[x] " : "[ ] ") + id),
-                    b -> { if (!selected.add(id)) selected.remove(id); SpellConfig.save(); refreshItemButtons(); })
+                    b -> { if (!selected.add(id)) selected.remove(id); SpellConfig.save();
+                        if (tab == Tab.XRAY) SpellClient.refreshXrayGeometry(net.minecraft.client.Minecraft.getInstance());
+                        refreshItemButtons(); })
                     .bounds(left, yStart + (i - start) * 22, 380, 20).build();
             itemButtons.add(addRenderableWidget(button));
         }
@@ -164,5 +169,11 @@ public final class SpellSettingsScreen extends Screen {
     }
 
     @Override
-    public void onClose() { SpellConfig.save(); super.onClose(); }
+    public void onClose() {
+        SpellConfig.save();
+        if (Float.compare(initialXrayOpacity, SpellConfig.hiddenOpacity) != 0) {
+            SpellClient.refreshXrayGeometry(net.minecraft.client.Minecraft.getInstance());
+        }
+        super.onClose();
+    }
 }
