@@ -59,7 +59,7 @@ public final class SpellSettingsScreen extends Screen {
                     .bounds(left + 195, 56, 185, 20).build());
             addRenderableWidget(new AbstractSliderButton(left + 195, 82, 185, 20,
                     Component.literal("Block range"), (SpellConfig.espRange - 4) / 28.0) {
-                @Override protected void updateMessage() { setMessage(Component.literal("Block range: " + (4 + Math.round(value * 28)))); }
+                @Override protected void updateMessage() { setMessage(Component.literal("Block range: " + (4 + Math.round((float) value * 28)))); }
                 @Override protected void applyValue() { SpellConfig.espRange = 4 + Math.round(value * 28); SpellConfig.save(); }
             });
             addRenderableWidget(new AbstractSliderButton(left, 82, 185, 20,
@@ -74,7 +74,7 @@ public final class SpellSettingsScreen extends Screen {
                     .bounds(left, 56, 185, 20).build());
             addRenderableWidget(new AbstractSliderButton(left + 195, 56, 185, 20,
                     Component.literal("Entity range"), (SpellConfig.entityEspRange - 16) / 484.0) {
-                @Override protected void updateMessage() { setMessage(Component.literal("Range: " + (16 + Math.round(value * 484)) + " blocks")); }
+                @Override protected void updateMessage() { setMessage(Component.literal("Range: " + (16 + Math.round((float) value * 484)) + " blocks")); }
                 @Override protected void applyValue() { SpellConfig.entityEspRange = 16 + Math.round(value * 484); SpellConfig.save(); }
             });
             addRenderableWidget(Button.builder(Component.literal("Line color: " + SpellConfig.entityEspColorName),
