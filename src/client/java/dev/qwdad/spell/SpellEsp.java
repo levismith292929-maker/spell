@@ -5,7 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 
@@ -20,10 +22,22 @@ public final class SpellEsp {
 
     public static void register() {
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
-            if (!SpellConfig.espEnabled) return;
-            GizmoStyle style = GizmoStyle.stroke(SpellConfig.espColor, 2.0f);
-            for (BlockPos pos : VISIBLE) {
-                Gizmos.cuboid(pos, style).setAlwaysOnTop();
+            Minecraft client = Minecraft.getInstance();
+            if (SpellConfig.espEnabled) {
+                GizmoStyle style = GizmoStyle.stroke(SpellConfig.espColor, 2.0f);
+                for (BlockPos pos : VISIBLE) Gizmos.cuboid(pos, style).setAlwaysOnTop();
+            }
+            if (SpellConfig.entityEspEnabled && client.level != null && client.player != null) {
+                Vec3 start = client.player.getEyePosition();
+                double maxDistanceSq = (double) SpellConfig.entityEspRange * SpellConfig.entityEspRange;
+                for (Entity entity : client.level.entitiesForRendering()) {
+                    if (entity == client.player || entity.isRemoved() || entity.isSpectator()) continue;
+                    String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+                    if (!SpellConfig.espEntities.contains(id)) continue;
+                    if (client.player.distanceToSqr(entity) > maxDistanceSq) continue;
+                    Vec3 end = entity.position().add(0.0, entity.getBbHeight() * 0.5, 0.0);
+                    Gizmos.line(start, end, SpellConfig.entityEspColor, SpellConfig.entityLineWidth).setAlwaysOnTop();
+                }
             }
         });
     }
