@@ -42,7 +42,7 @@ public abstract class ModelBlockRendererMixin {
         float opacity = SPELL_XRAY_OPACITY.get();
         if (opacity < 0.0f) return original;
         return (x, y, z, quad, instance) -> {
-            BakedQuad.SpriteInfo info = quad.materialInfo();
+            BakedQuad.MaterialInfo info = quad.materialInfo();
             BakedQuad translucentQuad = new BakedQuad(
                     quad.position0(), quad.position1(), quad.position2(), quad.position3(),
                     quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
