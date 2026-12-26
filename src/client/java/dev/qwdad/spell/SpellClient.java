@@ -35,6 +35,7 @@ public final class SpellClient implements ClientModInitializer {
             while (toggleXray.consumeClick()) {
                 SpellConfig.xrayEnabled = !SpellConfig.xrayEnabled;
                 SpellConfig.save();
+                refreshXrayGeometry(client);
                 notify(client, "X-Ray", SpellConfig.xrayEnabled);
             }
             while (openSettings.consumeClick()) {
@@ -51,6 +52,12 @@ public final class SpellClient implements ClientModInitializer {
                 notify(client, "Block ESP", SpellConfig.espEnabled);
             }
         });
+    }
+
+    public static void refreshXrayGeometry(Minecraft client) {
+        if (client.level == null || client.player == null) return;
+        client.levelRenderer.invalidateCompiledGeometry(
+                client.level, client.options, client.gameRenderer.mainCamera(), client.getBlockColors());
     }
 
     private static void notify(Minecraft client, String feature, boolean enabled) {
