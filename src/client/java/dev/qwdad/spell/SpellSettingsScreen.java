@@ -35,7 +35,11 @@ public final class SpellSettingsScreen extends Screen {
                 .bounds(left + 192, 28, 90, 20).build());
 
         if (tab == Tab.XRAY) {
-            addRenderableWidget(new AbstractSliderButton(left, 56, 380, 20,
+            addRenderableWidget(Button.builder(Component.literal("X-Ray: " + (SpellConfig.xrayEnabled ? "ON" : "OFF")),
+                    b -> { SpellConfig.xrayEnabled = !SpellConfig.xrayEnabled; SpellConfig.save();
+                        b.setMessage(Component.literal("X-Ray: " + (SpellConfig.xrayEnabled ? "ON" : "OFF"))); })
+                    .bounds(left, 56, 120, 20).build());
+            addRenderableWidget(new AbstractSliderButton(left + 130, 56, 250, 20,
                     Component.literal("Hidden block opacity"), SpellConfig.hiddenOpacity) {
                 @Override protected void updateMessage() {
                     setMessage(Component.literal("Hidden block opacity: " + Math.round(value * 100) + "%"));
@@ -46,15 +50,19 @@ public final class SpellSettingsScreen extends Screen {
                 }
             });
         } else if (tab == Tab.BLOCK_ESP) {
+            addRenderableWidget(Button.builder(Component.literal("Block ESP: " + (SpellConfig.espEnabled ? "ON" : "OFF")),
+                    b -> { SpellConfig.espEnabled = !SpellConfig.espEnabled; SpellConfig.save();
+                        b.setMessage(Component.literal("Block ESP: " + (SpellConfig.espEnabled ? "ON" : "OFF"))); })
+                    .bounds(left, 56, 185, 20).build());
             addRenderableWidget(Button.builder(Component.literal("Color: " + SpellConfig.espColorName),
                     b -> { SpellConfig.cycleEspColor(); b.setMessage(Component.literal("Color: " + SpellConfig.espColorName)); })
-                    .bounds(left, 56, 185, 20).build());
-            addRenderableWidget(new AbstractSliderButton(left + 195, 56, 185, 20,
+                    .bounds(left + 195, 56, 185, 20).build());
+            addRenderableWidget(new AbstractSliderButton(left + 195, 82, 185, 20,
                     Component.literal("Block range"), (SpellConfig.espRange - 4) / 28.0) {
                 @Override protected void updateMessage() { setMessage(Component.literal("Block range: " + (4 + Math.round(value * 28)))); }
                 @Override protected void applyValue() { SpellConfig.espRange = 4 + Math.round(value * 28); SpellConfig.save(); }
             });
-            addRenderableWidget(new AbstractSliderButton(left, 82, 380, 20,
+            addRenderableWidget(new AbstractSliderButton(left, 82, 185, 20,
                     Component.literal("Block line width"), (SpellConfig.blockLineWidth - 1.0f) / 5.0) {
                 @Override protected void updateMessage() { setMessage(Component.literal("Block line width: " + String.format("%.1f", 1.0 + value * 5.0))); }
                 @Override protected void applyValue() { SpellConfig.blockLineWidth = (float) (1.0 + value * 5.0); SpellConfig.save(); }
