@@ -12,4 +12,4 @@ Edit `config/spell-xray.json` while Minecraft is closed. The `visibleBlocks` arr
 The initial renderer hides unselected block models. Fluids and non-model renderers are not filtered. The opacity value is stored for the planned translucent rendering mode but is not yet applied.
 
 ## Build
-Minecraft 26.2, Fabric Loader 0.20.1, Fabric API 0.161.2+26.2, Java 25, Gradle 9.7.1.
+Minecraft 26.2, Fabric Loader 0.20.1, Fabric API 0.161.2+26.2, Java 25, Gradle 9.9.0.
