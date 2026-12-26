@@ -20,7 +20,7 @@ public final class SpellSettingsScreen extends Screen {
     private EditBox search;
     private final List<Button> itemButtons = new ArrayList<>();
     private int page = 0;
-    private static final int PAGE_SIZE = 6;
+    private static final int PAGE_SIZE = 5;
 
     public SpellSettingsScreen() { super(Component.literal("Spell X-Ray Settings")); }
 
@@ -34,7 +34,61 @@ public final class SpellSettingsScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Entity ESP"), b -> switchTab(Tab.ENTITY_ESP))
                 .bounds(left + 192, 28, 90, 20).build());
 
-        search = new EditBox(font, left, 56, 270, 20, Component.literal("Search"));
+        if (tab == Tab.XRAY) {
+            addRenderableWidget(new AbstractSliderButton(left, 56, 380, 20,
+                    Component.literal("Hidden block opacity"), SpellConfig.hiddenOpacity) {
+                @Override protected void updateMessage() {
+                    setMessage(Component.literal("Hidden block opacity: " + Math.round(value * 100) + "%"));
+                }
+                @Override protected void applyValue() {
+                    SpellConfig.hiddenOpacity = (float) value;
+                    SpellConfig.save();
+                }
+            });
+        } else if (tab == Tab.BLOCK_ESP) {
+            addRenderableWidget(Button.builder(Component.literal("Color: " + SpellConfig.espColorName),
+                    b -> { SpellConfig.cycleEspColor(); b.setMessage(Component.literal("Color: " + SpellConfig.espColorName)); })
+                    .bounds(left, 56, 185, 20).build());
+            addRenderableWidget(new AbstractSliderButton(left + 195, 56, 185, 20,
+                    Component.literal("Block range"), (SpellConfig.espRange - 4) / 28.0) {
+                @Override protected void updateMessage() { setMessage(Component.literal("Block range: " + (4 + Math.round(value * 28)))); }
+                @Override protected void applyValue() { SpellConfig.espRange = 4 + Math.round(value * 28); SpellConfig.save(); }
+            });
+            addRenderableWidget(new AbstractSliderButton(left, 82, 380, 20,
+                    Component.literal("Block line width"), (SpellConfig.blockLineWidth - 1.0f) / 5.0) {
+                @Override protected void updateMessage() { setMessage(Component.literal("Block line width: " + String.format("%.1f", 1.0 + value * 5.0))); }
+                @Override protected void applyValue() { SpellConfig.blockLineWidth = (float) (1.0 + value * 5.0); SpellConfig.save(); }
+            });
+        } else {
+            addRenderableWidget(Button.builder(Component.literal("Entity lines: " + (SpellConfig.entityEspEnabled ? "ON" : "OFF")),
+                    b -> { SpellConfig.entityEspEnabled = !SpellConfig.entityEspEnabled; SpellConfig.save();
+                        b.setMessage(Component.literal("Entity lines: " + (SpellConfig.entityEspEnabled ? "ON" : "OFF"))); })
+                    .bounds(left, 56, 185, 20).build());
+            addRenderableWidget(new AbstractSliderButton(left + 195, 56, 185, 20,
+                    Component.literal("Entity range"), (SpellConfig.entityEspRange - 16) / 484.0) {
+                @Override protected void updateMessage() { setMessage(Component.literal("Range: " + (16 + Math.round(value * 484)) + " blocks")); }
+                @Override protected void applyValue() { SpellConfig.entityEspRange = 16 + Math.round(value * 484); SpellConfig.save(); }
+            });
+            addRenderableWidget(Button.builder(Component.literal("Line color: " + SpellConfig.entityEspColorName),
+                    b -> { SpellConfig.cycleEntityEspColor(); b.setMessage(Component.literal("Line color: " + SpellConfig.entityEspColorName)); })
+                    .bounds(left, 82, 185, 20).build());
+            addRenderableWidget(new AbstractSliderButton(left + 195, 82, 185, 20,
+                    Component.literal("Entity line width"), (SpellConfig.entityLineWidth - 1.0f) / 5.0) {
+                @Override protected void updateMessage() { setMessage(Component.literal("Line width: " + String.format("%.1f", 1.0 + value * 5.0))); }
+                @Override protected void applyValue() { SpellConfig.entityLineWidth = (float) (1.0 + value * 5.0); SpellConfig.save(); }
+            });
+            addRenderableWidget(Button.builder(Component.literal("Names: " + (SpellConfig.entityShowNames ? "ON" : "OFF")),
+                    b -> { SpellConfig.entityShowNames = !SpellConfig.entityShowNames; SpellConfig.save();
+                        b.setMessage(Component.literal("Names: " + (SpellConfig.entityShowNames ? "ON" : "OFF"))); })
+                    .bounds(left, 108, 185, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("Distance: " + (SpellConfig.entityShowDistance ? "ON" : "OFF")),
+                    b -> { SpellConfig.entityShowDistance = !SpellConfig.entityShowDistance; SpellConfig.save();
+                        b.setMessage(Component.literal("Distance: " + (SpellConfig.entityShowDistance ? "ON" : "OFF"))); })
+                    .bounds(left + 195, 108, 185, 20).build());
+        }
+
+        int searchY = tab == Tab.ENTITY_ESP ? 162 : 110;
+        search = new EditBox(font, left, searchY, 380, 20, Component.literal("Search"));
         search.setHint(Component.literal(tab == Tab.ENTITY_ESP ? "Search entity IDs..." : "Search block IDs..."));
         search.setResponder(value -> { page = 0; refreshItemButtons(); });
         addRenderableWidget(search);
@@ -47,68 +101,18 @@ public final class SpellSettingsScreen extends Screen {
         }).bounds(left + 86, height - 34, 80, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
                 .bounds(left + 280, height - 34, 100, 20).build());
-
-        if (tab == Tab.XRAY) {
-            addRenderableWidget(new AbstractSliderButton(left + 190, 56, 190, 20,
-                    Component.literal("Hidden opacity"), SpellConfig.hiddenOpacity) {
-                @Override protected void updateMessage() {
-                    setMessage(Component.literal("Hidden opacity: " + Math.round(value * 100) + "%"));
-                }
-                @Override protected void applyValue() {
-                    SpellConfig.hiddenOpacity = (float) value;
-                    SpellConfig.save();
-                }
-            });
-        } else if (tab == Tab.BLOCK_ESP) {
-            addRenderableWidget(Button.builder(Component.literal("Color: " + SpellConfig.espColorName),
-                    b -> { SpellConfig.cycleEspColor(); b.setMessage(Component.literal("Color: " + SpellConfig.espColorName)); })
-                    .bounds(left + 190, 56, 190, 20).build());
-        } else {
-            addRenderableWidget(Button.builder(Component.literal("Entity lines: " + (SpellConfig.entityEspEnabled ? "ON" : "OFF")),
-                    b -> { SpellConfig.entityEspEnabled = !SpellConfig.entityEspEnabled; SpellConfig.save();
-                        b.setMessage(Component.literal("Entity lines: " + (SpellConfig.entityEspEnabled ? "ON" : "OFF"))); })
-                    .bounds(left + 190, 56, 190, 20).build());
-            addRenderableWidget(new AbstractSliderButton(left, 82, 185, 20,
-                    Component.literal("Entity range"), (SpellConfig.entityEspRange - 16) / 484.0) {
-                @Override protected void updateMessage() {
-                    setMessage(Component.literal("Entity range: " + (16 + Math.round(value * 484)) + " blocks"));
-                }
-                @Override protected void applyValue() {
-                    SpellConfig.entityEspRange = 16 + Math.round(value * 484);
-                    SpellConfig.save();
-                }
-            });
-            addRenderableWidget(Button.builder(Component.literal("Line color: " + SpellConfig.entityEspColorName),
-                    b -> { SpellConfig.cycleEntityEspColor(); b.setMessage(Component.literal("Line color: " + SpellConfig.entityEspColorName)); })
-                    .bounds(left + 195, 82, 185, 20).build());
-            addRenderableWidget(Button.builder(Component.literal("Names: " + (SpellConfig.entityShowNames ? "ON" : "OFF")),
-                    b -> { SpellConfig.entityShowNames = !SpellConfig.entityShowNames; SpellConfig.save();
-                        b.setMessage(Component.literal("Names: " + (SpellConfig.entityShowNames ? "ON" : "OFF"))); })
-                    .bounds(left, 108, 185, 20).build());
-            addRenderableWidget(Button.builder(Component.literal("Distance: " + (SpellConfig.entityShowDistance ? "ON" : "OFF")),
-                    b -> { SpellConfig.entityShowDistance = !SpellConfig.entityShowDistance; SpellConfig.save();
-                        b.setMessage(Component.literal("Distance: " + (SpellConfig.entityShowDistance ? "ON" : "OFF"))); })
-                    .bounds(left + 195, 108, 185, 20).build());
-        }
         refreshItemButtons();
     }
 
-    private void switchTab(Tab next) {
-        tab = next; page = 0; rebuildWidgets();
-    }
+    private void switchTab(Tab next) { tab = next; page = 0; rebuildWidgets(); }
 
     private void refreshItemButtons() {
         for (Button button : itemButtons) removeWidget(button);
         itemButtons.clear();
         String query = search == null ? "" : search.getValue().toLowerCase();
-        List<String> ids;
-        if (tab == Tab.ENTITY_ESP) {
-            ids = BuiltInRegistries.ENTITY_TYPE.keySet().stream().map(Identifier::toString)
-                    .filter(id -> id.toLowerCase().contains(query)).sorted(Comparator.naturalOrder()).toList();
-        } else {
-            ids = BuiltInRegistries.BLOCK.keySet().stream().map(Identifier::toString)
-                    .filter(id -> id.toLowerCase().contains(query)).sorted(Comparator.naturalOrder()).toList();
-        }
+        List<String> ids = (tab == Tab.ENTITY_ESP ? BuiltInRegistries.ENTITY_TYPE.keySet() : BuiltInRegistries.BLOCK.keySet())
+                .stream().map(Identifier::toString).filter(id -> id.toLowerCase().contains(query))
+                .sorted(Comparator.naturalOrder()).toList();
         int pages = Math.max(1, (ids.size() + PAGE_SIZE - 1) / PAGE_SIZE);
         page = Math.min(page, pages - 1);
         Set<String> selected = switch (tab) {
@@ -118,15 +122,12 @@ public final class SpellSettingsScreen extends Screen {
         };
         int left = width / 2 - 190;
         int start = page * PAGE_SIZE;
-        int yStart = tab == Tab.ENTITY_ESP ? 136 : 88;
+        int yStart = tab == Tab.ENTITY_ESP ? 216 : 164;
         for (int i = start; i < Math.min(ids.size(), start + PAGE_SIZE); i++) {
             String id = ids.get(i);
             Button button = Button.builder(Component.literal((selected.contains(id) ? "[x] " : "[ ] ") + id),
-                    b -> {
-                        if (!selected.add(id)) selected.remove(id);
-                        SpellConfig.save();
-                        refreshItemButtons();
-                    }).bounds(left, yStart + (i - start) * 22, 380, 20).build();
+                    b -> { if (!selected.add(id)) selected.remove(id); SpellConfig.save(); refreshItemButtons(); })
+                    .bounds(left, yStart + (i - start) * 22, 380, 20).build();
             itemButtons.add(addRenderableWidget(button));
         }
     }
@@ -138,15 +139,12 @@ public final class SpellSettingsScreen extends Screen {
         String mode = switch (tab) {
             case XRAY -> "Select blocks that remain visible through terrain";
             case BLOCK_ESP -> "Select blocks to outline through terrain";
-            case ENTITY_ESP -> "Select entity types; lines reach up to 500 blocks";
+            case ENTITY_ESP -> "Select entity types; only loaded entities within range are shown";
         };
-        graphics.centeredText(font, Component.literal(mode), width / 2, 76, 0xFFB8C8D8);
+        graphics.centeredText(font, Component.literal(mode), width / 2, tab == Tab.ENTITY_ESP ? 194 : 140, 0xFFB8C8D8);
         graphics.text(font, Component.literal("Page " + (page + 1)), width / 2 - 20, height - 48, 0xFFFFFFFF);
     }
 
     @Override
-    public void onClose() {
-        SpellConfig.save();
-        super.onClose();
-    }
+    public void onClose() { SpellConfig.save(); super.onClose(); }
 }
