@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(BlockState.class)
+@Mixin(targets = "net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase")
 public abstract class BlockStateSolidRenderMixin {
     @Inject(method = "isSolidRender", at = @At("RETURN"), cancellable = true)
     private void spell$doNotOccludeTerrainInXray(CallbackInfoReturnable<Boolean> cir) {
