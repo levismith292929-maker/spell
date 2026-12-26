@@ -1,0 +1,58 @@
+package dev.qwdad.spell;
+
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class SpellEsp {
+    private static final List<BlockPos> VISIBLE = new ArrayList<>();
+    private static int ticks;
+
+    private SpellEsp() {}
+
+    public static void register() {
+        LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
+            if (!SpellConfig.espEnabled) return;
+            GizmoStyle style = GizmoStyle.stroke(0xFF42E8FF, 2.0f);
+            for (BlockPos pos : VISIBLE) {
+                GizmoDrawing.cuboid(pos, style).setAlwaysOnTop();
+            }
+        });
+    }
+
+    public static void tick(Minecraft client) {
+        if (!SpellConfig.espEnabled || client.level == null || client.player == null) {
+            VISIBLE.clear();
+            return;
+        }
+        if (++ticks % 5 != 0) return;
+
+        ClientLevel level = client.level;
+        BlockPos origin = client.player.blockPosition();
+        int range = Math.min(SpellConfig.espRange, 32);
+        int vertical = Math.min(range, 16);
+        List<BlockPos> found = new ArrayList<>();
+
+        for (int x = origin.getX() - range; x <= origin.getX() + range; x++) {
+            for (int y = Math.max(level.getMinY(), origin.getY() - vertical);
+                 y <= Math.min(level.getMaxY(), origin.getY() + vertical); y++) {
+                for (int z = origin.getZ() - range; z <= origin.getZ() + range; z++) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    BlockState state = level.getBlockState(pos);
+                    String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+                    if (SpellConfig.espBlocks.contains(id)) found.add(pos);
+                }
+            }
+        }
+        VISIBLE.clear();
+        VISIBLE.addAll(found);
+    }
+}
