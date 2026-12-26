@@ -35,7 +35,7 @@ public final class SpellClient implements ClientModInitializer {
                 notify(client, "X-Ray", SpellConfig.xrayEnabled);
             }
             while (openSettings.consumeClick()) {
-                client.gui.setScreenAndShow(new SpellSettingsScreen());
+                client.gui.setScreen(new SpellSettingsScreen());
             }
             while (toggleEsp.consumeClick()) {
                 SpellConfig.espEnabled = !SpellConfig.espEnabled;
