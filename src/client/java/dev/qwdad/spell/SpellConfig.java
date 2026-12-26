@@ -17,6 +17,27 @@ public final class SpellConfig {
     public static boolean espEnabled = false;
     public static float hiddenOpacity = 0.0f;
     public static int espRange = 24;
+    public static boolean entityEspEnabled = false;
+    public static int entityEspRange = 500;
+    public static int entityEspColor = 0xFFFF5555;
+    public static String entityEspColorName = "Red";
+    public static float entityLineWidth = 2.0f;
+    public static boolean entityShowNames = true;
+    public static boolean entityShowDistance = true;
+    public static Set<String> espEntities = new LinkedHashSet<>(Set.of(
+            "minecraft:player", "minecraft:zombie", "minecraft:skeleton", "minecraft:creeper",
+            "minecraft:spider", "minecraft:enderman", "minecraft:villager", "minecraft:witch",
+            "minecraft:pillager", "minecraft:iron_golem", "minecraft:cow", "minecraft:sheep",
+            "minecraft:pig", "minecraft:chicken"
+    ));
+
+    public static void cycleEntityEspColor() {
+        int[] colors = {0xFFFF5555, 0xFF42E8FF, 0xFF55FF77, 0xFFFFD54F, 0xFFCC77FF};
+        String[] names = {"Red", "Cyan", "Green", "Gold", "Purple"};
+        int next = 0;
+        for (int i = 0; i < colors.length; i++) if (colors[i] == entityEspColor) next = (i + 1) % colors.length;
+        entityEspColor = colors[next]; entityEspColorName = names[next]; save();
+    }
     public static int espColor = 0xFF42E8FF;
     public static String espColorName = "Cyan";
 
@@ -51,6 +72,14 @@ public final class SpellConfig {
                     espEnabled = data.espEnabled;
                     hiddenOpacity = Math.max(0.0f, Math.min(1.0f, data.hiddenOpacity));
                     espRange = Math.max(4, Math.min(128, data.espRange));
+                    entityEspEnabled = data.entityEspEnabled;
+                    entityEspRange = Math.max(16, Math.min(500, data.entityEspRange));
+                    entityEspColor = data.entityEspColor == 0 ? 0xFFFF5555 : data.entityEspColor;
+                    entityEspColorName = data.entityEspColorName == null ? "Red" : data.entityEspColorName;
+                    entityLineWidth = Math.max(1.0f, Math.min(6.0f, data.entityLineWidth));
+                    entityShowNames = data.entityShowNames;
+                    entityShowDistance = data.entityShowDistance;
+                    if (data.espEntities != null) espEntities = new LinkedHashSet<>(data.espEntities);
                     espColor = data.espColor == 0 ? 0xFF42E8FF : data.espColor;
                     espColorName = data.espColorName == null ? "Cyan" : data.espColorName;
                     if (data.visibleBlocks != null) visibleBlocks = new LinkedHashSet<>(data.visibleBlocks);
@@ -69,6 +98,14 @@ public final class SpellConfig {
             data.espEnabled = espEnabled;
             data.hiddenOpacity = hiddenOpacity;
             data.espRange = espRange;
+            data.entityEspEnabled = entityEspEnabled;
+            data.entityEspRange = entityEspRange;
+            data.entityEspColor = entityEspColor;
+            data.entityEspColorName = entityEspColorName;
+            data.entityLineWidth = entityLineWidth;
+            data.entityShowNames = entityShowNames;
+            data.entityShowDistance = entityShowDistance;
+            data.espEntities = espEntities;
             data.espColor = espColor;
             data.espColorName = espColorName;
             data.visibleBlocks = visibleBlocks;
@@ -85,6 +122,14 @@ public final class SpellConfig {
         boolean espEnabled;
         float hiddenOpacity = 0.0f;
         int espRange = 24;
+        boolean entityEspEnabled;
+        int entityEspRange = 500;
+        int entityEspColor = 0xFFFF5555;
+        String entityEspColorName = "Red";
+        float entityLineWidth = 2.0f;
+        boolean entityShowNames = true;
+        boolean entityShowDistance = true;
+        Set<String> espEntities;
         int espColor = 0xFF42E8FF;
         String espColorName = "Cyan";
         Set<String> visibleBlocks;
