@@ -106,6 +106,16 @@ public final class SpellSettingsScreen extends Screen {
                     b -> { SpellConfig.entityShowDistance = !SpellConfig.entityShowDistance; SpellConfig.save();
                         b.setMessage(Component.literal("Distance: " + (SpellConfig.entityShowDistance ? "ON" : "OFF"))); })
                     .bounds(left + 195, 108, 185, 20).build());
+            addRenderableWidget(new AbstractSliderButton(left, 134, 380, 20,
+                    Component.literal("Tracer distance"), (SpellConfig.entityTracerRange - 16) / 112.0) {
+                @Override protected void updateMessage() {
+                    setMessage(Component.literal("Tracer distance: " + (16 + Math.round((float) value * 112)) + " blocks"));
+                }
+                @Override protected void applyValue() {
+                    SpellConfig.entityTracerRange = 16 + Math.round((float) value * 112);
+                    SpellConfig.save();
+                }
+            });
         }
 
         int searchY = tab == Tab.ENTITY_ESP ? 162 : (tab == Tab.BLOCK_ESP ? 136 : 110);
