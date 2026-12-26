@@ -16,6 +16,7 @@ public final class SpellClient implements ClientModInitializer {
     private static KeyMapping toggleEsp;
     private static KeyMapping openSettings;
     private static KeyMapping toggleEntityEsp;
+    private static int xrayRefreshTicks = -1;
 
     @Override
     public void onInitializeClient() {
@@ -32,6 +33,9 @@ public final class SpellClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SpellEsp.tick(client);
+            if (xrayRefreshTicks > 0 && --xrayRefreshTicks == 0) {
+                invalidateXrayGeometry(client);
+            }
             while (toggleXray.consumeClick()) {
                 SpellConfig.xrayEnabled = !SpellConfig.xrayEnabled;
                 SpellConfig.save();
@@ -55,6 +59,15 @@ public final class SpellClient implements ClientModInitializer {
     }
 
     public static void refreshXrayGeometry(Minecraft client) {
+        if (client.level == null || client.player == null) return;
+        invalidateXrayGeometry(client);
+        // Chunk compilation is asynchronous. A task started before the toggle can finish
+        // after the first invalidation and upload a mesh built with the previous X-Ray state.
+        // Schedule one more rebuild after those in-flight tasks have had time to finish.
+        xrayRefreshTicks = 10;
+    }
+
+    private static void invalidateXrayGeometry(Minecraft client) {
         if (client.level == null || client.player == null) return;
         client.levelRenderer.invalidateCompiledGeometry(
                 client.level, client.options, client.gameRenderer.mainCamera(), client.getBlockColors());
