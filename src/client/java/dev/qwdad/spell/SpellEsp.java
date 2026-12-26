@@ -21,7 +21,7 @@ public final class SpellEsp {
     public static void register() {
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
             if (!SpellConfig.espEnabled) return;
-            GizmoStyle style = GizmoStyle.stroke(0xFF42E8FF, 2.0f);
+            GizmoStyle style = GizmoStyle.stroke(SpellConfig.espColor, 2.0f);
             for (BlockPos pos : VISIBLE) {
                 Gizmos.cuboid(pos, style).setAlwaysOnTop();
             }
