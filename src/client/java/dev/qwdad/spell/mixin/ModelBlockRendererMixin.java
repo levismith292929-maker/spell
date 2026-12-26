@@ -5,6 +5,7 @@ import dev.qwdad.spell.SpellConfig;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockQuadOutput;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,7 +26,7 @@ public abstract class ModelBlockRendererMixin {
     @Inject(method = "tesselateBlock", at = @At("HEAD"))
     private void spell$beginXray(BlockQuadOutput output, float x, float y, float z,
                                  BlockAndTintGetter level, BlockPos pos, BlockState state,
-                                 Object model, long seed, CallbackInfo ci) {
+                                 BlockStateModel model, long seed, CallbackInfo ci) {
         String className = level.getClass().getName();
         boolean terrainMesh = className.contains("RenderRegion") || className.contains("ChunkRender");
         String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
