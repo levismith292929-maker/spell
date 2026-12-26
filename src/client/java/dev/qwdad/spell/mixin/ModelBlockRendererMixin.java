@@ -23,12 +23,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ModelBlockRendererMixin {
     private static final ThreadLocal<Float> SPELL_XRAY_OPACITY = ThreadLocal.withInitial(() -> -1.0f);
 
-    @Inject(method = "tesselateBlock", at = @At("HEAD"))
+    @Inject(method = "tesselateBlock", at = @At("HEAD"), order = 900)
     private void spell$beginXray(BlockQuadOutput output, float x, float y, float z,
                                  BlockAndTintGetter level, BlockPos pos, BlockState state,
                                  BlockStateModel model, long seed, CallbackInfo ci) {
         String className = level.getClass().getName();
-        boolean terrainMesh = className.contains("RenderRegion") || className.contains("ChunkRender");
+        boolean terrainMesh = className.contains("RenderRegion") || className.contains("RendererRegion") || className.contains("ChunkRender");
         String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
         if (SpellConfig.xrayEnabled && terrainMesh && !SpellConfig.visibleBlocks.contains(id)) {
             SPELL_XRAY_OPACITY.set(SpellConfig.hiddenOpacity);
