@@ -166,9 +166,18 @@ public final class SpellSettingsScreen extends Screen {
         for (int i = start; i < Math.min(ids.size(), start + PAGE_SIZE); i++) {
             String id = ids.get(i);
             Button button = Button.builder(Component.literal((selected.contains(id) ? "[x] " : "[ ] ") + id),
-                    b -> { if (!selected.add(id)) selected.remove(id); SpellConfig.save();
+                    b -> {
+                        if (!selected.add(id)) {
+                            selected.remove(id);
+                        } else if (tab == Tab.ENTITY_ESP) {
+                            for (int group = 0; group < 3; group++) {
+                                if (group != selectedEntityGroup) SpellConfig.entityGroups[group].remove(id);
+                            }
+                        }
+                        SpellConfig.save();
                         if (tab == Tab.XRAY) SpellClient.refreshXrayGeometry(net.minecraft.client.Minecraft.getInstance());
-                        refreshItemButtons(); })
+                        refreshItemButtons();
+                    })
                     .bounds(left, yStart + (i - start) * 22, 380, 20).build();
             itemButtons.add(addRenderableWidget(button));
         }
@@ -185,9 +194,6 @@ public final class SpellSettingsScreen extends Screen {
         };
         if (tab != Tab.ENTITY_ESP) {
             graphics.centeredText(font, Component.literal(mode), width / 2, tab == Tab.BLOCK_ESP ? 160 : 140, 0xFFB8C8D8);
-        } else {
-            graphics.centeredText(font, Component.literal("Choose a group, set its color, then select entity types below"),
-                    width / 2, 232, 0xFFB8C8D8);
         }
         graphics.text(font, Component.literal("Page " + (page + 1)), width / 2 - 20, height - 48, 0xFFFFFFFF);
     }
