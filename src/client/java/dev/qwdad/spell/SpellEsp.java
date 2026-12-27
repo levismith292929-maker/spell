@@ -30,6 +30,7 @@ public final class SpellEsp {
     private static ClientLevel lastScanLevel;
     private static boolean outlineCacheDirty = true;
     private static final Map<EntityType<?>, Integer> ENTITY_GROUP_MASKS = new HashMap<>();
+    private static boolean entityGroupCacheInitialized;
     @SuppressWarnings("unchecked")
     private static final Set<String>[] LAST_ENTITY_GROUPS = new Set[] {new HashSet<>(), new HashSet<>(), new HashSet<>()};
 
@@ -160,7 +161,7 @@ public final class SpellEsp {
                 changed = true;
             }
         }
-        if (!changed && !ENTITY_GROUP_MASKS.isEmpty()) return;
+        if (!changed && entityGroupCacheInitialized) return;
 
         ENTITY_GROUP_MASKS.clear();
         for (int group = 0; group < 3; group++) {
@@ -171,6 +172,7 @@ public final class SpellEsp {
                 if (type != null) ENTITY_GROUP_MASKS.merge(type, 1 << group, (a, b) -> a | b);
             }
         }
+        entityGroupCacheInitialized = true;
     }
 
     private static void refreshSelectedBlocks() {
