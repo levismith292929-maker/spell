@@ -30,7 +30,7 @@ public final class SpellEsp {
     private static ClientLevel lastScanLevel;
     private static final Map<EntityType<?>, Integer> ENTITY_GROUP_MASKS = new HashMap<>();
     @SuppressWarnings("unchecked")
-    private static final Set<String>[] LAST_ENTITY_GROUPS = new Set[] {Set.of(), Set.of(), Set.of()};
+    private static final Set<String>[] LAST_ENTITY_GROUPS = new Set[] {new HashSet<>(), new HashSet<>(), new HashSet<>()};
 
     private record Edge(int lineAxis, int planeAxis, int plane, int fixed, int start) {
         Segment segment() {
