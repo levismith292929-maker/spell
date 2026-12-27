@@ -12,9 +12,27 @@ import java.util.Set;
 public final class SpellConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("spell-xray.json");
-    private static final int CONFIG_VERSION = 2;
+    private static final int CONFIG_VERSION = 3;
 
-    // Every feature and optional display toggle starts disabled.
+    private static final Set<String> DEFAULT_VISIBLE_BLOCKS = Set.of(
+            "minecraft:diamond_ore", "minecraft:deepslate_diamond_ore",
+            "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore",
+            "minecraft:gold_ore", "minecraft:deepslate_gold_ore",
+            "minecraft:iron_ore", "minecraft:deepslate_iron_ore",
+            "minecraft:ancient_debris", "minecraft:lapis_ore",
+            "minecraft:deepslate_lapis_ore", "minecraft:redstone_ore",
+            "minecraft:deepslate_redstone_ore", "minecraft:copper_ore",
+            "minecraft:deepslate_copper_ore", "minecraft:coal_ore",
+            "minecraft:deepslate_coal_ore"
+    );
+    private static final Set<String> DEFAULT_ENTITIES = Set.of(
+            "minecraft:player", "minecraft:zombie", "minecraft:skeleton", "minecraft:creeper",
+            "minecraft:spider", "minecraft:enderman", "minecraft:villager", "minecraft:witch",
+            "minecraft:pillager", "minecraft:iron_golem", "minecraft:cow", "minecraft:sheep",
+            "minecraft:pig", "minecraft:chicken"
+    );
+
+    // Feature toggles default OFF. Filter lists remain populated so enabling X-Ray works immediately.
     public static boolean xrayEnabled = false;
     public static boolean espEnabled = false;
     public static boolean entityEspEnabled = false;
@@ -30,12 +48,12 @@ public final class SpellConfig {
     public static int entityEspColor = 0xFFFF5555;
     public static String entityEspColorName = "Red";
     public static float entityLineWidth = 2.0f;
-    public static Set<String> espEntities = new LinkedHashSet<>();
+    public static Set<String> espEntities = new LinkedHashSet<>(DEFAULT_ENTITIES);
 
     public static int espColor = 0xFF42E8FF;
     public static String espColorName = "Cyan";
-    public static Set<String> visibleBlocks = new LinkedHashSet<>();
-    public static Set<String> espBlocks = new LinkedHashSet<>();
+    public static Set<String> visibleBlocks = new LinkedHashSet<>(DEFAULT_VISIBLE_BLOCKS);
+    public static Set<String> espBlocks = new LinkedHashSet<>(DEFAULT_VISIBLE_BLOCKS);
 
     private SpellConfig() {}
 
@@ -72,21 +90,6 @@ public final class SpellConfig {
                 return;
             }
 
-            // One-time migration: clear previously preselected filters and optional toggles
-            // so upgrading also gives the user a fully disabled starting configuration.
-            if (data.configVersion < CONFIG_VERSION) {
-                xrayEnabled = false;
-                espEnabled = false;
-                entityEspEnabled = false;
-                entityShowNames = false;
-                entityShowDistance = false;
-                visibleBlocks.clear();
-                espBlocks.clear();
-                espEntities.clear();
-                save();
-                return;
-            }
-
             xrayEnabled = data.xrayEnabled;
             espEnabled = data.espEnabled;
             entityEspEnabled = data.entityEspEnabled;
@@ -102,11 +105,29 @@ public final class SpellConfig {
             entityEspColor = data.entityEspColor == 0 ? 0xFFFF5555 : data.entityEspColor;
             entityEspColorName = data.entityEspColorName == null ? "Red" : data.entityEspColorName;
             entityLineWidth = Math.max(1.0f, Math.min(6.0f, data.entityLineWidth));
-            if (data.espEntities != null) espEntities = new LinkedHashSet<>(data.espEntities);
             espColor = data.espColor == 0 ? 0xFF42E8FF : data.espColor;
             espColorName = data.espColorName == null ? "Cyan" : data.espColorName;
-            if (data.visibleBlocks != null) visibleBlocks = new LinkedHashSet<>(data.visibleBlocks);
-            if (data.espBlocks != null) espBlocks = new LinkedHashSet<>(data.espBlocks);
+
+            visibleBlocks = data.visibleBlocks == null
+                    ? new LinkedHashSet<>(DEFAULT_VISIBLE_BLOCKS) : new LinkedHashSet<>(data.visibleBlocks);
+            espBlocks = data.espBlocks == null
+                    ? new LinkedHashSet<>(DEFAULT_VISIBLE_BLOCKS) : new LinkedHashSet<>(data.espBlocks);
+            espEntities = data.espEntities == null
+                    ? new LinkedHashSet<>(DEFAULT_ENTITIES) : new LinkedHashSet<>(data.espEntities);
+
+            // Version 2 accidentally emptied the filters while turning features off.
+            // Restore standard filters only when empty; preserve any custom non-empty selections.
+            if (data.configVersion < CONFIG_VERSION) {
+                xrayEnabled = false;
+                espEnabled = false;
+                entityEspEnabled = false;
+                entityShowNames = false;
+                entityShowDistance = false;
+                if (visibleBlocks.isEmpty()) visibleBlocks = new LinkedHashSet<>(DEFAULT_VISIBLE_BLOCKS);
+                if (espBlocks.isEmpty()) espBlocks = new LinkedHashSet<>(DEFAULT_VISIBLE_BLOCKS);
+                if (espEntities.isEmpty()) espEntities = new LinkedHashSet<>(DEFAULT_ENTITIES);
+            }
+            save();
         } catch (Exception e) {
             System.err.println("[Spell] Could not load config: " + e.getMessage());
         }
