@@ -22,7 +22,7 @@ X-Ray applies a quad transform inside Fabric Indigo's `AltModelBlockRendererImpl
 Fluids and special block renderers that do not use the ordinary block-model terrain path may remain unaffected. Third-party rendering-mod compatibility still needs in-game verification.
 
 ## Entity ESP details
-Entity ESP draws a through-wall line from the player's eye position to the center of each selected, currently loaded entity within the configured radius. It can also display the entity's name and distance. The 500-block setting is a maximum radius, not a guarantee that entities outside the server's tracking range will be available to the client.
+Entity ESP draws a through-wall line from the player's interpolated eye position (independent of camera bobbing) to the center of each selected, currently loaded entity within the configured radius. It can also display the entity's name and distance. The 500-block setting is a maximum radius, not a guarantee that entities outside the server's tracking range will be available to the client.
 
 ## Performance notes
 Block ESP uses a throttled local scan (at most once per second), reuses a mutable scan position, caches selected block types, and only rebuilds merged outline geometry when scan results change. Outline endpoints are cached instead of recreated every frame. Entity-type filters are converted to a cached type-to-group lookup, avoiding registry ID string creation during rendering. Square-root distance formatting is skipped unless distance labels are enabled. These changes reduce the mod's own CPU and allocation overhead; actual frame-rate gains depend on the world, render distance, and which ESP features are enabled.
