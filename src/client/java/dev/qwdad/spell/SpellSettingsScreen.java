@@ -173,8 +173,8 @@ public final class SpellSettingsScreen extends Screen {
                             for (int group = 0; group < 3; group++) {
                                 if (group != selectedEntityGroup) SpellConfig.entityGroups[group].remove(id);
                             }
-                            SpellEsp.invalidateEntityGroupCache();
                         }
+                        if (tab == Tab.ENTITY_ESP) SpellEsp.invalidateEntityGroupCache();
                         SpellConfig.save();
                         if (tab == Tab.XRAY) SpellClient.refreshXrayGeometry(net.minecraft.client.Minecraft.getInstance());
                         refreshItemButtons();
