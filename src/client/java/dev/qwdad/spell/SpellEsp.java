@@ -31,8 +31,6 @@ public final class SpellEsp {
     private static boolean outlineCacheDirty = true;
     private static final Map<EntityType<?>, Integer> ENTITY_GROUP_MASKS = new HashMap<>();
     private static boolean entityGroupCacheInitialized;
-    @SuppressWarnings("unchecked")
-    private static final Set<String>[] LAST_ENTITY_GROUPS = new Set[] {new HashSet<>(), new HashSet<>(), new HashSet<>()};
 
     private record Edge(int lineAxis, int planeAxis, int plane, int fixed, int start) {
         Segment segment() {
@@ -152,17 +150,12 @@ public final class SpellEsp {
         });
     }
 
-    private static void refreshEntityGroupCache() {
-        boolean changed = false;
-        for (int i = 0; i < 3; i++) {
-            if (!LAST_ENTITY_GROUPS[i].equals(SpellConfig.entityGroups[i])) {
-                LAST_ENTITY_GROUPS[i].clear();
-                LAST_ENTITY_GROUPS[i].addAll(SpellConfig.entityGroups[i]);
-                changed = true;
-            }
-        }
-        if (!changed && entityGroupCacheInitialized) return;
+    public static void invalidateEntityGroupCache() {
+        entityGroupCacheInitialized = false;
+    }
 
+    private static void refreshEntityGroupCache() {
+        if (entityGroupCacheInitialized) return;
         ENTITY_GROUP_MASKS.clear();
         for (int group = 0; group < 3; group++) {
             for (String id : SpellConfig.entityGroups[group]) {
@@ -210,7 +203,7 @@ public final class SpellEsp {
 
         ClientLevel level = client.level;
         BlockPos origin = client.player.blockPosition();
-        // Scan immediately on activation/world change, then cap expensive scans at twice per second.
+        // Scan immediately on activation/world change, then cap expensive scans at once per second.
         boolean firstScanOrWorldChange = lastScanOrigin == null || lastScanLevel != level;
         if (++ticks % 20 != 0 && !firstScanOrWorldChange) return;
         lastScanOrigin = origin.immutable();
