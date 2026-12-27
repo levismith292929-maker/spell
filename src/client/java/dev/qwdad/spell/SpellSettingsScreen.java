@@ -20,6 +20,7 @@ public final class SpellSettingsScreen extends Screen {
     private EditBox search;
     private final List<Button> itemButtons = new ArrayList<>();
     private int page = 0;
+    private int selectedEntityGroup = 0;
     private float initialXrayOpacity;
     private static final int PAGE_SIZE = 5;
 
@@ -90,9 +91,6 @@ public final class SpellSettingsScreen extends Screen {
                 @Override protected void updateMessage() { setMessage(Component.literal("Range: " + (16 + Math.round((float) value * 484)) + " blocks")); }
                 @Override protected void applyValue() { SpellConfig.entityEspRange = 16 + Math.round((float) value * 484); SpellConfig.save(); }
             });
-            addRenderableWidget(Button.builder(Component.literal("Line color: " + SpellConfig.entityEspColorName),
-                    b -> { SpellConfig.cycleEntityEspColor(); b.setMessage(Component.literal("Line color: " + SpellConfig.entityEspColorName)); })
-                    .bounds(left, 82, 185, 20).build());
             addRenderableWidget(new AbstractSliderButton(left + 195, 82, 185, 20,
                     Component.literal("Entity line width"), (SpellConfig.entityLineWidth - 1.0f) / 5.0) {
                 @Override protected void updateMessage() { setMessage(Component.literal("Line width: " + String.format("%.1f", 1.0 + value * 5.0))); }
@@ -116,9 +114,20 @@ public final class SpellSettingsScreen extends Screen {
                     SpellConfig.save();
                 }
             });
+
+            for (int group = 0; group < 3; group++) {
+                final int index = group;
+                addRenderableWidget(Button.builder(Component.literal((selectedEntityGroup == group ? "> " : "") + "Group " + (group + 1)),
+                        b -> { selectedEntityGroup = index; page = 0; rebuildWidgets(); })
+                        .bounds(left + group * 128, 162, 124, 20).build());
+            }
+            addRenderableWidget(Button.builder(Component.literal("Group " + (selectedEntityGroup + 1) + " color: " + SpellConfig.entityGroupColorNames[selectedEntityGroup]),
+                    b -> { SpellConfig.cycleEntityGroupColor(selectedEntityGroup);
+                        b.setMessage(Component.literal("Group " + (selectedEntityGroup + 1) + " color: " + SpellConfig.entityGroupColorNames[selectedEntityGroup])); })
+                    .bounds(left, 184, 380, 20).build());
         }
 
-        int searchY = tab == Tab.ENTITY_ESP ? 162 : (tab == Tab.BLOCK_ESP ? 136 : 110);
+        int searchY = tab == Tab.ENTITY_ESP ? 210 : (tab == Tab.BLOCK_ESP ? 136 : 110);
         search = new EditBox(font, left, searchY, 380, 20, Component.literal("Search"));
         search.setHint(Component.literal(tab == Tab.ENTITY_ESP ? "Search entity IDs..." : "Search block IDs..."));
         search.setResponder(value -> { page = 0; refreshItemButtons(); });
@@ -149,11 +158,11 @@ public final class SpellSettingsScreen extends Screen {
         Set<String> selected = switch (tab) {
             case XRAY -> SpellConfig.visibleBlocks;
             case BLOCK_ESP -> SpellConfig.espBlocks;
-            case ENTITY_ESP -> SpellConfig.espEntities;
+            case ENTITY_ESP -> SpellConfig.entityGroups[selectedEntityGroup];
         };
         int left = width / 2 - 190;
         int start = page * PAGE_SIZE;
-        int yStart = tab == Tab.ENTITY_ESP ? 216 : (tab == Tab.BLOCK_ESP ? 184 : 164);
+        int yStart = tab == Tab.ENTITY_ESP ? 238 : (tab == Tab.BLOCK_ESP ? 184 : 164);
         for (int i = start; i < Math.min(ids.size(), start + PAGE_SIZE); i++) {
             String id = ids.get(i);
             Button button = Button.builder(Component.literal((selected.contains(id) ? "[x] " : "[ ] ") + id),
@@ -174,7 +183,12 @@ public final class SpellSettingsScreen extends Screen {
             case BLOCK_ESP -> "Select blocks and choose outline, tracer, or both";
             case ENTITY_ESP -> "Select entity types; only loaded entities within range are shown";
         };
-        graphics.centeredText(font, Component.literal(mode), width / 2, tab == Tab.ENTITY_ESP ? 194 : (tab == Tab.BLOCK_ESP ? 160 : 140), 0xFFB8C8D8);
+        if (tab != Tab.ENTITY_ESP) {
+            graphics.centeredText(font, Component.literal(mode), width / 2, tab == Tab.BLOCK_ESP ? 160 : 140, 0xFFB8C8D8);
+        } else {
+            graphics.centeredText(font, Component.literal("Choose a group, set its color, then select entity types below"),
+                    width / 2, 232, 0xFFB8C8D8);
+        }
         graphics.text(font, Component.literal("Page " + (page + 1)), width / 2 - 20, height - 48, 0xFFFFFFFF);
     }
 
