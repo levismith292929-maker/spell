@@ -4,8 +4,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.gizmos.Gizmos;
@@ -18,7 +20,11 @@ import java.util.Set;
 public final class SpellEsp {
     private static final List<BlockPos> VISIBLE = new ArrayList<>();
     private static final List<Segment> OUTLINE_EDGES = new ArrayList<>();
+    private static final Set<String> CACHED_BLOCK_IDS = new HashSet<>();
+    private static final Set<Block> CACHED_BLOCKS = new HashSet<>();
     private static int ticks;
+    private static BlockPos lastScanOrigin;
+    private static ClientLevel lastScanLevel;
 
     private record Edge(int lineAxis, int planeAxis, int plane, int fixed, int start) {
         Segment segment() {
@@ -64,14 +70,10 @@ public final class SpellEsp {
         Set<Edge> edges = new HashSet<>();
         for (BlockPos pos : blocks) {
             for (int axis = 0; axis < 3; axis++) {
-                for (int side : new int[]{-1, 1}) {
-                    BlockPos neighbor = pos.relative(axis == 0
-                            ? (side < 0 ? net.minecraft.core.Direction.WEST : net.minecraft.core.Direction.EAST)
-                            : axis == 1
-                            ? (side < 0 ? net.minecraft.core.Direction.DOWN : net.minecraft.core.Direction.UP)
-                            : (side < 0 ? net.minecraft.core.Direction.NORTH : net.minecraft.core.Direction.SOUTH));
-                    if (!selected.contains(neighbor)) toggleFaceEdges(edges, pos, axis, side);
-                }
+                Direction negative = axis == 0 ? Direction.WEST : axis == 1 ? Direction.DOWN : Direction.NORTH;
+                Direction positive = axis == 0 ? Direction.EAST : axis == 1 ? Direction.UP : Direction.SOUTH;
+                if (!selected.contains(pos.relative(negative))) toggleFaceEdges(edges, pos, axis, -1);
+                if (!selected.contains(pos.relative(positive))) toggleFaceEdges(edges, pos, axis, 1);
             }
         }
         Set<Segment> uniqueSegments = new HashSet<>();
@@ -86,9 +88,6 @@ public final class SpellEsp {
             Minecraft client = Minecraft.getInstance();
             if (client.level == null || client.player == null) return;
 
-            // Gizmos are collected during the render pass, so use that frame's extracted
-            // camera position rather than the player's tick-time eye position. This also
-            // stays correct in third-person and spectator camera modes.
             Vec3 cameraPos = context.levelState().cameraRenderState.pos;
             if (cameraPos == null) return;
             float partialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
@@ -119,23 +118,19 @@ public final class SpellEsp {
                     String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
                     if (!SpellConfig.espEntities.contains(id)) continue;
 
+                    double playerDistanceSq = client.player.distanceToSqr(entity);
+                    if (playerDistanceSq > detectionRangeSq) continue;
                     Vec3 entityPos = entity.getPosition(partialTick);
                     Vec3 target = entityPos.add(0.0, entity.getBbHeight() * 0.5, 0.0);
-                    double distanceSq = cameraPos.distanceToSqr(target);
-                    if (client.player.distanceToSqr(entity) > detectionRangeSq) continue;
-
-                    // Detection/labels may use the full ESP range, but long-distance
-                    // lines are deliberately capped to prevent screen-filling beams.
-                    if (distanceSq <= tracerRangeSq) {
+                    if (cameraPos.distanceToSqr(target) <= tracerRangeSq) {
                         Gizmos.line(cameraPos, target, SpellConfig.entityEspColor, SpellConfig.entityLineWidth).setAlwaysOnTop();
                     }
-
-                    double distance = Math.sqrt(client.player.distanceToSqr(entity));
                     if (SpellConfig.entityShowNames) {
                         Gizmos.billboardTextOverMob(entity, 0, entity.getName().getString(),
                                 SpellConfig.entityEspColor, 0.025f).setAlwaysOnTop();
                     }
                     if (SpellConfig.entityShowDistance) {
+                        double distance = Math.sqrt(playerDistanceSq);
                         Gizmos.billboardTextOverMob(entity, 1, String.format("%.1fm", distance),
                                 0xFFFFFFFF, 0.02f).setAlwaysOnTop();
                     }
@@ -144,34 +139,69 @@ public final class SpellEsp {
         });
     }
 
+    private static void refreshSelectedBlocks() {
+        if (CACHED_BLOCK_IDS.equals(SpellConfig.espBlocks)) return;
+        CACHED_BLOCK_IDS.clear();
+        CACHED_BLOCK_IDS.addAll(SpellConfig.espBlocks);
+        CACHED_BLOCKS.clear();
+        for (String id : CACHED_BLOCK_IDS) {
+            var identifier = net.minecraft.resources.Identifier.tryParse(id);
+            if (identifier == null) continue;
+            Block block = BuiltInRegistries.BLOCK.getValue(identifier);
+            if (block != null) CACHED_BLOCKS.add(block);
+        }
+    }
+
     public static void tick(Minecraft client) {
         if (!SpellConfig.espEnabled || client.level == null || client.player == null) {
+            if (!VISIBLE.isEmpty() || !OUTLINE_EDGES.isEmpty()) {
+                VISIBLE.clear();
+                OUTLINE_EDGES.clear();
+            }
+            lastScanOrigin = null;
+            lastScanLevel = null;
+            return;
+        }
+
+        refreshSelectedBlocks();
+        if (CACHED_BLOCKS.isEmpty()) {
             VISIBLE.clear();
             OUTLINE_EDGES.clear();
             return;
         }
-        if (++ticks % 5 != 0) return;
 
+        // Scan at most twice per second. Re-scan immediately after changing blocks or worlds.
+        if (++ticks % 10 != 0) return;
         ClientLevel level = client.level;
         BlockPos origin = client.player.blockPosition();
+        boolean originChanged = lastScanOrigin == null || !lastScanOrigin.equals(origin) || lastScanLevel != level;
+        lastScanOrigin = origin.immutable();
+        lastScanLevel = level;
+
         int range = Math.min(SpellConfig.espRange, 32);
         int vertical = Math.min(range, 16);
         List<BlockPos> found = new ArrayList<>();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
         for (int x = origin.getX() - range; x <= origin.getX() + range; x++) {
             for (int y = Math.max(level.getMinY(), origin.getY() - vertical);
                  y <= Math.min(level.getMaxY(), origin.getY() + vertical); y++) {
                 for (int z = origin.getZ() - range; z <= origin.getZ() + range; z++) {
-                    BlockPos pos = new BlockPos(x, y, z);
-                    BlockState state = level.getBlockState(pos);
-                    String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-                    if (SpellConfig.espBlocks.contains(id)) found.add(pos);
+                    cursor.set(x, y, z);
+                    BlockState state = level.getBlockState(cursor);
+                    if (CACHED_BLOCKS.contains(state.getBlock())) found.add(cursor.immutable());
                 }
             }
         }
+
         VISIBLE.clear();
         VISIBLE.addAll(found);
-        OUTLINE_EDGES.clear();
-        OUTLINE_EDGES.addAll(buildMergedOutline(found));
+        boolean needsOutline = SpellConfig.blockEspMode.equals("OUTLINE") || SpellConfig.blockEspMode.equals("BOTH");
+        if (needsOutline) {
+            OUTLINE_EDGES.clear();
+            OUTLINE_EDGES.addAll(buildMergedOutline(found));
+        } else {
+            OUTLINE_EDGES.clear();
+        }
     }
 }
