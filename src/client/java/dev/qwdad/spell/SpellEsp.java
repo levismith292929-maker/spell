@@ -16,6 +16,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.world.entity.EntityType;
 
 public final class SpellEsp {
     private static final List<BlockPos> VISIBLE = new ArrayList<>();
@@ -25,6 +28,9 @@ public final class SpellEsp {
     private static int ticks;
     private static BlockPos lastScanOrigin;
     private static ClientLevel lastScanLevel;
+    private static final Map<EntityType<?>, Integer> ENTITY_GROUP_MASKS = new HashMap<>();
+    @SuppressWarnings("unchecked")
+    private static final Set<String>[] LAST_ENTITY_GROUPS = new Set[] {Set.of(), Set.of(), Set.of()};
 
     private record Edge(int lineAxis, int planeAxis, int plane, int fixed, int start) {
         Segment segment() {
@@ -111,25 +117,30 @@ public final class SpellEsp {
             }
 
             if (SpellConfig.entityEspEnabled) {
+                refreshEntityGroupCache();
                 double detectionRangeSq = (double) SpellConfig.entityEspRange * SpellConfig.entityEspRange;
                 double tracerRangeSq = (double) SpellConfig.entityTracerRange * SpellConfig.entityTracerRange;
+                boolean showDistance = SpellConfig.entityShowDistance;
+                boolean showNames = SpellConfig.entityShowNames;
                 for (Entity entity : client.level.entitiesForRendering()) {
                     if (entity == client.player || entity.isRemoved() || entity.isSpectator()) continue;
-                    String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
-                    if (!SpellConfig.espEntities.contains(id)) continue;
+                    int groupMask = ENTITY_GROUP_MASKS.getOrDefault(entity.getType(), 0);
+                    if (groupMask == 0) continue;
 
                     double playerDistanceSq = client.player.distanceToSqr(entity);
                     if (playerDistanceSq > detectionRangeSq) continue;
+                    int group = Integer.numberOfTrailingZeros(groupMask);
+                    int color = SpellConfig.entityGroupColors[group];
                     Vec3 entityPos = entity.getPosition(partialTick);
                     Vec3 target = entityPos.add(0.0, entity.getBbHeight() * 0.5, 0.0);
                     if (cameraPos.distanceToSqr(target) <= tracerRangeSq) {
-                        Gizmos.line(cameraPos, target, SpellConfig.entityEspColor, SpellConfig.entityLineWidth).setAlwaysOnTop();
+                        Gizmos.line(cameraPos, target, color, SpellConfig.entityLineWidth).setAlwaysOnTop();
                     }
-                    if (SpellConfig.entityShowNames) {
+                    if (showNames) {
                         Gizmos.billboardTextOverMob(entity, 0, entity.getName().getString(),
-                                SpellConfig.entityEspColor, 0.025f).setAlwaysOnTop();
+                                color, 0.025f).setAlwaysOnTop();
                     }
-                    if (SpellConfig.entityShowDistance) {
+                    if (showDistance) {
                         double distance = Math.sqrt(playerDistanceSq);
                         Gizmos.billboardTextOverMob(entity, 1, String.format("%.1fm", distance),
                                 0xFFFFFFFF, 0.02f).setAlwaysOnTop();
@@ -137,6 +148,28 @@ public final class SpellEsp {
                 }
             }
         });
+    }
+
+    private static void refreshEntityGroupCache() {
+        boolean changed = false;
+        for (int i = 0; i < 3; i++) {
+            if (!LAST_ENTITY_GROUPS[i].equals(SpellConfig.entityGroups[i])) {
+                LAST_ENTITY_GROUPS[i].clear();
+                LAST_ENTITY_GROUPS[i].addAll(SpellConfig.entityGroups[i]);
+                changed = true;
+            }
+        }
+        if (!changed && !ENTITY_GROUP_MASKS.isEmpty()) return;
+
+        ENTITY_GROUP_MASKS.clear();
+        for (int group = 0; group < 3; group++) {
+            for (String id : SpellConfig.entityGroups[group]) {
+                var identifier = net.minecraft.resources.Identifier.tryParse(id);
+                if (identifier == null) continue;
+                EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(identifier);
+                if (type != null) ENTITY_GROUP_MASKS.merge(type, 1 << group, (a, b) -> a | b);
+            }
+        }
     }
 
     private static void refreshSelectedBlocks() {
@@ -174,7 +207,7 @@ public final class SpellEsp {
         BlockPos origin = client.player.blockPosition();
         // Scan immediately on activation/world change, then cap expensive scans at twice per second.
         boolean firstScanOrWorldChange = lastScanOrigin == null || lastScanLevel != level;
-        if (++ticks % 10 != 0 && !firstScanOrWorldChange) return;
+        if (++ticks % 20 != 0 && !firstScanOrWorldChange) return;
         lastScanOrigin = origin.immutable();
         lastScanLevel = level;
 
