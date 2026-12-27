@@ -28,7 +28,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: spell-xray-1.2.5
+          name: spell-xray-1.2.6
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
