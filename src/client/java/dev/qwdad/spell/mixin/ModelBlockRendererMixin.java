@@ -8,7 +8,6 @@ import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,12 +22,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ModelBlockRendererMixin {
     private static final ThreadLocal<Float> SPELL_XRAY_OPACITY = ThreadLocal.withInitial(() -> -1.0f);
 
+    // Minecraft's section compiler can force a block's quads through its opaque
+    // output callback before BlockQuadOutput sees their material layer. Hidden
+    // X-Ray blocks must opt out so the translucent material layer is respected.
+    @Inject(method = "forceOpaque", at = @At("RETURN"), cancellable = true)
+    private static void spell$allowTranslucentXrayBlocks(boolean cutoutLeaves, BlockState state,
+                                                          CallbackInfoReturnable<Boolean> cir) {
+        if (!SpellConfig.xrayEnabled) return;
+        String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+        if (!SpellConfig.visibleBlocks.contains(id)) {
+            cir.setReturnValue(false);
+        }
+    }
+
     @Inject(method = "tesselateBlock", at = @At("HEAD"), order = 900)
     private void spell$beginXray(BlockQuadOutput output, float x, float y, float z,
                                  BlockAndTintGetter level, BlockPos pos, BlockState state,
                                  BlockStateModel model, long seed, CallbackInfo ci) {
         String className = level.getClass().getName();
-        boolean terrainMesh = className.contains("RenderSectionRegion") || className.contains("RenderRegion") || className.contains("RendererRegion") || className.contains("ChunkRender");
+        boolean terrainMesh = className.contains("RenderSectionRegion") || className.contains("RenderRegion")
+                || className.contains("RendererRegion") || className.contains("ChunkRender");
         String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
         if (SpellConfig.xrayEnabled && terrainMesh && !SpellConfig.visibleBlocks.contains(id)) {
             SPELL_XRAY_OPACITY.set(SpellConfig.hiddenOpacity);
@@ -69,5 +82,4 @@ public abstract class ModelBlockRendererMixin {
                                BlockStateModel model, long seed, CallbackInfo ci) {
         SPELL_XRAY_OPACITY.remove();
     }
-
 }
