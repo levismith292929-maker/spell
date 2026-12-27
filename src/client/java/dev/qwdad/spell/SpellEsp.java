@@ -38,18 +38,15 @@ public final class SpellEsp {
             p[lineAxis] = start;
             p[planeAxis] = plane;
             p[3 - lineAxis - planeAxis] = fixed;
-            return new Segment(lineAxis, p[0], p[1], p[2]);
+            Vec3 from = new Vec3(p[0], p[1], p[2]);
+            Vec3 to = lineAxis == 0 ? new Vec3(p[0] + 1, p[1], p[2])
+                    : lineAxis == 1 ? new Vec3(p[0], p[1] + 1, p[2])
+                    : new Vec3(p[0], p[1], p[2] + 1);
+            return new Segment(lineAxis, p[0], p[1], p[2], from, to);
         }
     }
 
-    private record Segment(int axis, int x, int y, int z) {
-        Vec3 from() { return new Vec3(x, y, z); }
-        Vec3 to() {
-            return axis == 0 ? new Vec3(x + 1, y, z)
-                    : axis == 1 ? new Vec3(x, y + 1, z)
-                    : new Vec3(x, y, z + 1);
-        }
-    }
+    private record Segment(int axis, int x, int y, int z, Vec3 from, Vec3 to) {}
 
     private static void toggleFaceEdges(Set<Edge> edges, BlockPos pos, int normalAxis, int side) {
         int plane = coordinate(pos, normalAxis) + (side > 0 ? 1 : 0);
