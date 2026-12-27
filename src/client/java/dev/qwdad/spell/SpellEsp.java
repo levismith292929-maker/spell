@@ -170,11 +170,11 @@ public final class SpellEsp {
             return;
         }
 
-        // Scan at most twice per second. Re-scan immediately after changing blocks or worlds.
-        if (++ticks % 10 != 0) return;
         ClientLevel level = client.level;
         BlockPos origin = client.player.blockPosition();
         boolean originChanged = lastScanOrigin == null || !lastScanOrigin.equals(origin) || lastScanLevel != level;
+        // Scan immediately on activation/movement, then refresh periodically while stationary.
+        if (++ticks % 10 != 0 && !originChanged) return;
         lastScanOrigin = origin.immutable();
         lastScanLevel = level;
 
