@@ -172,9 +172,9 @@ public final class SpellEsp {
 
         ClientLevel level = client.level;
         BlockPos origin = client.player.blockPosition();
-        boolean originChanged = lastScanOrigin == null || !lastScanOrigin.equals(origin) || lastScanLevel != level;
-        // Scan immediately on activation/movement, then refresh periodically while stationary.
-        if (++ticks % 10 != 0 && !originChanged) return;
+        // Scan immediately on activation/world change, then cap expensive scans at twice per second.
+        boolean firstScanOrWorldChange = lastScanOrigin == null || lastScanLevel != level;
+        if (++ticks % 10 != 0 && !firstScanOrWorldChange) return;
         lastScanOrigin = origin.immutable();
         lastScanLevel = level;
 
