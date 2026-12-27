@@ -28,6 +28,7 @@ public final class SpellEsp {
     private static int ticks;
     private static BlockPos lastScanOrigin;
     private static ClientLevel lastScanLevel;
+    private static boolean outlineCacheDirty = true;
     private static final Map<EntityType<?>, Integer> ENTITY_GROUP_MASKS = new HashMap<>();
     @SuppressWarnings("unchecked")
     private static final Set<String>[] LAST_ENTITY_GROUPS = new Set[] {new HashSet<>(), new HashSet<>(), new HashSet<>()};
@@ -191,6 +192,7 @@ public final class SpellEsp {
                 VISIBLE.clear();
                 OUTLINE_EDGES.clear();
             }
+            outlineCacheDirty = true;
             lastScanOrigin = null;
             lastScanLevel = null;
             return;
@@ -200,6 +202,7 @@ public final class SpellEsp {
         if (CACHED_BLOCKS.isEmpty()) {
             VISIBLE.clear();
             OUTLINE_EDGES.clear();
+            outlineCacheDirty = true;
             return;
         }
 
@@ -227,14 +230,18 @@ public final class SpellEsp {
             }
         }
 
-        VISIBLE.clear();
-        VISIBLE.addAll(found);
+        boolean blockResultsChanged = !VISIBLE.equals(found);
+        if (blockResultsChanged) {
+            VISIBLE.clear();
+            VISIBLE.addAll(found);
+            outlineCacheDirty = true;
+        }
         boolean needsOutline = SpellConfig.blockEspMode.equals("OUTLINE") || SpellConfig.blockEspMode.equals("BOTH");
-        if (needsOutline) {
+        // Keep cached outline geometry while in tracer-only mode; rebuild only after block results change.
+        if (needsOutline && outlineCacheDirty) {
             OUTLINE_EDGES.clear();
             OUTLINE_EDGES.addAll(buildMergedOutline(found));
-        } else {
-            OUTLINE_EDGES.clear();
+            outlineCacheDirty = false;
         }
     }
 }
