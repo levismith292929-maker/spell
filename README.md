@@ -24,6 +24,9 @@ Fluids and special block renderers that do not use the ordinary block-model terr
 ## Entity ESP details
 Entity ESP draws a through-wall line from the player's eye position to the center of each selected, currently loaded entity within the configured radius. It can also display the entity's name and distance. The 500-block setting is a maximum radius, not a guarantee that entities outside the server's tracking range will be available to the client.
 
+## Performance notes
+Block ESP uses a throttled local scan (at most twice per second), reuses a mutable scan position, and caches selected block types so it does not create a registry identifier string for every block checked. Merged outline geometry is only rebuilt when outline rendering is selected. Entity distance calculations are only performed when distance labels are enabled. These changes reduce the mod's own CPU and allocation overhead; actual frame-rate gains depend on the world, render distance, and which ESP features are enabled.
+
 ## Block ESP details
 Block ESP scans a bounded local region (up to 32 blocks) for performance. Its display mode can show block outlines, tracer lines from the player, or both.
 
