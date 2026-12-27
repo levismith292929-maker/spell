@@ -12,7 +12,7 @@ import java.util.Set;
 public final class SpellConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("spell-xray.json");
-    private static final int CONFIG_VERSION = 3;
+    private static final int CONFIG_VERSION = 4;
 
     private static final Set<String> DEFAULT_VISIBLE_BLOCKS = Set.of(
             "minecraft:diamond_ore", "minecraft:deepslate_diamond_ore",
@@ -48,7 +48,13 @@ public final class SpellConfig {
     public static int entityEspColor = 0xFFFF5555;
     public static String entityEspColorName = "Red";
     public static float entityLineWidth = 2.0f;
-    public static Set<String> espEntities = new LinkedHashSet<>(DEFAULT_ENTITIES);
+    // Three fixed entity ESP groups; group names are not user-editable.
+    public static final int[] entityGroupColors = {0xFFFFD54F, 0xFF55AAFF, 0xFFFF6666};
+    public static final String[] entityGroupColorNames = {"Yellow", "Blue", "Red"};
+    @SuppressWarnings("unchecked")
+    public static Set<String>[] entityGroups = new Set[] {
+            new LinkedHashSet<>(DEFAULT_ENTITIES), new LinkedHashSet<>(), new LinkedHashSet<>()
+    };
 
     public static int espColor = 0xFF42E8FF;
     public static String espColorName = "Cyan";
@@ -112,8 +118,24 @@ public final class SpellConfig {
                     ? new LinkedHashSet<>(DEFAULT_VISIBLE_BLOCKS) : new LinkedHashSet<>(data.visibleBlocks);
             espBlocks = data.espBlocks == null
                     ? new LinkedHashSet<>(DEFAULT_VISIBLE_BLOCKS) : new LinkedHashSet<>(data.espBlocks);
-            espEntities = data.espEntities == null
-                    ? new LinkedHashSet<>(DEFAULT_ENTITIES) : new LinkedHashSet<>(data.espEntities);
+            if (data.entityGroups != null && data.entityGroups.length == 3) {
+                for (int i = 0; i < 3; i++) {
+                    entityGroups[i] = data.entityGroups[i] == null
+                            ? new LinkedHashSet<>() : new LinkedHashSet<>(data.entityGroups[i]);
+                }
+            } else {
+                // Migrate the previous single entity filter into Group 1.
+                entityGroups[0] = data.espEntities == null
+                        ? new LinkedHashSet<>(DEFAULT_ENTITIES) : new LinkedHashSet<>(data.espEntities);
+                entityGroups[1] = new LinkedHashSet<>();
+                entityGroups[2] = new LinkedHashSet<>();
+            }
+            if (data.entityGroupColors != null && data.entityGroupColors.length == 3) {
+                System.arraycopy(data.entityGroupColors, 0, entityGroupColors, 0, 3);
+            }
+            if (data.entityGroupColorNames != null && data.entityGroupColorNames.length == 3) {
+                System.arraycopy(data.entityGroupColorNames, 0, entityGroupColorNames, 0, 3);
+            }
 
             // Version 2 accidentally emptied the filters while turning features off.
             // Restore standard filters only when empty; preserve any custom non-empty selections.
@@ -125,7 +147,9 @@ public final class SpellConfig {
                 entityShowDistance = false;
                 if (visibleBlocks.isEmpty()) visibleBlocks = new LinkedHashSet<>(DEFAULT_VISIBLE_BLOCKS);
                 if (espBlocks.isEmpty()) espBlocks = new LinkedHashSet<>(DEFAULT_VISIBLE_BLOCKS);
-                if (espEntities.isEmpty()) espEntities = new LinkedHashSet<>(DEFAULT_ENTITIES);
+                if (entityGroups[0].isEmpty() && entityGroups[1].isEmpty() && entityGroups[2].isEmpty()) {
+                    entityGroups[0] = new LinkedHashSet<>(DEFAULT_ENTITIES);
+                }
             }
             save();
         } catch (Exception e) {
@@ -151,7 +175,9 @@ public final class SpellConfig {
             data.entityEspColor = entityEspColor;
             data.entityEspColorName = entityEspColorName;
             data.entityLineWidth = entityLineWidth;
-            data.espEntities = espEntities;
+            data.entityGroups = entityGroups;
+            data.entityGroupColors = entityGroupColors;
+            data.entityGroupColorNames = entityGroupColorNames;
             data.espColor = espColor;
             data.espColorName = espColorName;
             data.visibleBlocks = visibleBlocks;
@@ -179,7 +205,10 @@ public final class SpellConfig {
         int entityEspColor = 0xFFFF5555;
         String entityEspColorName = "Red";
         float entityLineWidth = 2.0f;
-        Set<String> espEntities;
+        Set<String> espEntities; // legacy field for migration
+        Set<String>[] entityGroups;
+        int[] entityGroupColors;
+        String[] entityGroupColorNames;
         int espColor = 0xFF42E8FF;
         String espColorName = "Cyan";
         Set<String> visibleBlocks;
