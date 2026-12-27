@@ -152,7 +152,7 @@ public final class SpellConfig {
 
             // Version 2 accidentally emptied the filters while turning features off.
             // Restore standard filters only when empty; preserve any custom non-empty selections.
-            if (data.configVersion < CONFIG_VERSION) {
+            if (data.configVersion < 3) {
                 xrayEnabled = false;
                 espEnabled = false;
                 entityEspEnabled = false;
