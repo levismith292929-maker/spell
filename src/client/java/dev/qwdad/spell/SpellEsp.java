@@ -130,8 +130,10 @@ public final class SpellEsp {
                     int color = SpellConfig.entityGroupColors[group];
                     Vec3 entityPos = entity.getPosition(partialTick);
                     Vec3 target = entityPos.add(0.0, entity.getBbHeight() * 0.5, 0.0);
-                    if (cameraPos.distanceToSqr(target) <= tracerRangeSq) {
-                        Gizmos.line(cameraPos, target, color, SpellConfig.entityLineWidth).setAlwaysOnTop();
+                    // Use the interpolated player eye position, not the bobbing render camera.
+                    Vec3 tracerOrigin = client.player.getEyePosition(partialTick);
+                    if (tracerOrigin.distanceToSqr(target) <= tracerRangeSq) {
+                        Gizmos.line(tracerOrigin, target, color, SpellConfig.entityLineWidth).setAlwaysOnTop();
                     }
                     if (showNames) {
                         Gizmos.billboardTextOverMob(entity, 0, entity.getName().getString(),
