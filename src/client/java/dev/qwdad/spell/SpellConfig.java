@@ -73,6 +73,19 @@ public final class SpellConfig {
         save();
     }
 
+    public static void cycleEntityGroupColor(int group) {
+        if (group < 0 || group >= 3) return;
+        int[] colors = {0xFFFFD54F, 0xFF55AAFF, 0xFFFF6666, 0xFF55FF77, 0xFFCC77FF, 0xFFFFFFFF};
+        String[] names = {"Yellow", "Blue", "Red", "Green", "Purple", "White"};
+        int next = 0;
+        for (int i = 0; i < colors.length; i++) {
+            if (colors[i] == entityGroupColors[group]) next = (i + 1) % colors.length;
+        }
+        entityGroupColors[group] = colors[next];
+        entityGroupColorNames[group] = names[next];
+        save();
+    }
+
     public static void cycleEspColor() {
         int[] colors = {0xFF42E8FF, 0xFFFF5555, 0xFF55FF77, 0xFFFFD54F, 0xFFCC77FF};
         String[] names = {"Cyan", "Red", "Green", "Gold", "Purple"};
